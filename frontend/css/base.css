@@ -94,8 +94,13 @@ main > * + * { margin-top: var(--gap); }
 
 /* leave room for the fixed tab bar (bottom on phones and tablets) */
 body.has-bottom-nav { padding-bottom: calc(var(--nav-height) + 1.5rem); }
-/* desktop: the nav moves to the top, so the room is needed above instead of below */
-@media (min-width: 1024px) { body.has-bottom-nav { padding-top: var(--nav-height); padding-bottom: 0; } }
+/* desktop: the menu sits on the left, the content uses the remaining width and card grids have 4 columns */
+@media (min-width: 1024px) {
+  :root { --sidebar-width: 13.5rem; --page-max: 75rem; }
+  body.has-bottom-nav { padding: 0 0 1.5rem var(--sidebar-width); }
+  .grid, .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) { :root { --sidebar-width: 16.5rem; } }
 
 [hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

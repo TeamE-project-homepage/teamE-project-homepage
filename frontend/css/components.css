@@ -89,11 +89,18 @@
 }
 .card:hover { border-color: var(--color-lime-600); }
 .card-image {
-  display: grid; place-items: center; aspect-ratio: 6 / 5; margin-bottom: 0.5rem; overflow: hidden;
+  position: relative; display: grid; place-items: center; aspect-ratio: 6 / 5; margin-bottom: 0.5rem; overflow: hidden;
   border-radius: 18px; background: var(--color-gray-50);
   font-size: 0.75rem; color: var(--color-gray-400);
 }
-.card-image img { width: 100%; height: 100%; object-fit: contain; }
+/* item photo: fills the whole image area. Two kinds are shown whole instead, so nothing is cut off:
+   photos with a white background (.white) sit on a white area, and photos that had a transparent background (.cutout)
+   were saved on white, which multiply blends into the grey tile. The category icon is removed either way. */
+.card-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card-image img.cutout { padding: 0.5rem; object-fit: contain; mix-blend-mode: multiply; }
+.card-image img.white { padding: 0.25rem; object-fit: contain; }
+.card-image:has(img.white) { background-color: var(--color-white); }
+.card[data-category] .card-image:has(img) { background-image: none; }
 /* category icons: the JavaScript puts data-category (the categoryId from the API) on each card, and the picture comes from here.
    The API has no item photos, so item cards show the icon of their category. */
 .card[data-category] .card-image { font-size: 0; background-repeat: no-repeat; background-position: center; background-size: 2.75rem; }

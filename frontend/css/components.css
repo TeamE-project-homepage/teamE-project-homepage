@@ -170,6 +170,29 @@
 .step + .step { border-top: 1px solid var(--color-line); }
 @media (min-width: 640px) { .step + .step { border-top: 0; } }
 .step-image { flex: none; width: 3rem; height: 3rem; border-radius: 14px; background: var(--color-gray-50); }
+/* step icons: put data-icon on .step-image (rinse, label, bin, food, box, recycle, pickup, report, check, separate).
+   Without data-icon the grey square stays. Not-recyclable pages (body.page-top-red) get the red set. */
+.step-image[data-icon] { background-color: transparent; background-repeat: no-repeat; background-position: center; background-size: contain; }
+.step-image[data-icon="rinse"] { background-image: url("../images/steps/rinse.svg"); }
+.step-image[data-icon="label"] { background-image: url("../images/steps/label.svg"); }
+.step-image[data-icon="bin"] { background-image: url("../images/steps/bin.svg"); }
+.step-image[data-icon="food"] { background-image: url("../images/steps/food.svg"); }
+.step-image[data-icon="box"] { background-image: url("../images/steps/box.svg"); }
+.step-image[data-icon="recycle"] { background-image: url("../images/steps/recycle.svg"); }
+.step-image[data-icon="pickup"] { background-image: url("../images/steps/pickup.svg"); }
+.step-image[data-icon="report"] { background-image: url("../images/steps/report.svg"); }
+.step-image[data-icon="check"] { background-image: url("../images/steps/check.svg"); }
+.step-image[data-icon="separate"] { background-image: url("../images/steps/separate.svg"); }
+.page-top-red .step-image[data-icon="rinse"] { background-image: url("../images/steps/rinse-red.svg"); }
+.page-top-red .step-image[data-icon="label"] { background-image: url("../images/steps/label-red.svg"); }
+.page-top-red .step-image[data-icon="bin"] { background-image: url("../images/steps/bin-red.svg"); }
+.page-top-red .step-image[data-icon="food"] { background-image: url("../images/steps/food-red.svg"); }
+.page-top-red .step-image[data-icon="box"] { background-image: url("../images/steps/box-red.svg"); }
+.page-top-red .step-image[data-icon="recycle"] { background-image: url("../images/steps/recycle-red.svg"); }
+.page-top-red .step-image[data-icon="pickup"] { background-image: url("../images/steps/pickup-red.svg"); }
+.page-top-red .step-image[data-icon="report"] { background-image: url("../images/steps/report-red.svg"); }
+.page-top-red .step-image[data-icon="check"] { background-image: url("../images/steps/check-red.svg"); }
+.page-top-red .step-image[data-icon="separate"] { background-image: url("../images/steps/separate-red.svg"); }
 
 /* key/value info (district rules) */
 .info-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1rem; }

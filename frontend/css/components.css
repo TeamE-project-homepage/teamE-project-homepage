@@ -28,6 +28,7 @@
     flex-direction: column; justify-content: flex-start; gap: 0.5rem;
     width: var(--sidebar-width); max-width: none; padding: 2.375rem 0.75rem;
     border-radius: 0; background: transparent; box-shadow: none;
+    overflow-y: auto; /* short windows: scroll the menu instead of cutting off the last items */
   }
   .bottom-nav::before { content: "BinGo"; margin-bottom: 2.5rem; padding-inline: 0.875rem; font-size: 2.625rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.055em; }
   .bottom-nav a {

@@ -2,6 +2,7 @@ package com.teame.bingo.domain.item.controller;
 
 import java.util.List;
 
+import com.teame.bingo.domain.item.dto.ItemDetailResponse;
 import com.teame.bingo.domain.item.dto.ItemSummaryResponse;
 import com.teame.bingo.domain.item.dto.SearchResponse;
 import com.teame.bingo.domain.item.service.ItemService;
@@ -57,17 +58,19 @@ public class ItemController {
     }
 
     @Operation(
-            summary = "Get an item summary",
+            summary = "Get an item with its disposal guide",
+            description = "Includes the disposal type, recyclable status, guide steps in order and condition checks."
+                    + " steps and conditionChecks are empty lists when the item has none.",
             responses = {
                 @io.swagger.v3.oas.annotations.responses.ApiResponse(
-                        responseCode = "200", description = "Item summary"),
+                        responseCode = "200", description = "Item detail"),
                 @io.swagger.v3.oas.annotations.responses.ApiResponse(
                         responseCode = "400", description = "itemId is not a positive number (COMMON_400)"),
                 @io.swagger.v3.oas.annotations.responses.ApiResponse(
                         responseCode = "404", description = "Item not found (ITEM_404)")
             })
     @GetMapping("/{itemId}")
-    public ApiResponse<ItemSummaryResponse> getItem(
+    public ApiResponse<ItemDetailResponse> getItem(
             @PathVariable @Positive(message = "must be greater than 0") Long itemId) {
         return ApiResponse.ok(itemService.getItem(itemId));
     }

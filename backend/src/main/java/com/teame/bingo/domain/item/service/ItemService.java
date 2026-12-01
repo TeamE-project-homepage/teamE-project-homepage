@@ -4,10 +4,14 @@ import java.util.List;
 import java.util.Locale;
 
 import com.teame.bingo.domain.item.converter.ItemConverter;
+import com.teame.bingo.domain.item.dto.ItemDetailResponse;
 import com.teame.bingo.domain.item.dto.ItemSummaryResponse;
 import com.teame.bingo.domain.item.dto.SearchItemResponse;
 import com.teame.bingo.domain.item.dto.SearchResponse;
+import com.teame.bingo.domain.item.entity.Item;
 import com.teame.bingo.domain.item.repository.CategoryRepository;
+import com.teame.bingo.domain.item.repository.ConditionCheckRepository;
+import com.teame.bingo.domain.item.repository.GuideStepRepository;
 import com.teame.bingo.domain.item.repository.ItemRepository;
 import com.teame.bingo.global.exception.CustomException;
 import com.teame.bingo.global.exception.ErrorCode;
@@ -24,6 +28,8 @@ public class ItemService {
 
     private final ItemRepository itemRepository;
     private final CategoryRepository categoryRepository;
+    private final GuideStepRepository guideStepRepository;
+    private final ConditionCheckRepository conditionCheckRepository;
 
     public List<ItemSummaryResponse> getItems() {
         return itemRepository.findAllOrderByCategoryAndName().stream()
@@ -31,10 +37,13 @@ public class ItemService {
                 .toList();
     }
 
-    public ItemSummaryResponse getItem(Long itemId) {
-        return itemRepository.findWithCategoryById(itemId)
-                .map(ItemConverter::toItemSummaryResponse)
+    public ItemDetailResponse getItem(Long itemId) {
+        Item item = itemRepository.findWithCategoryAndDisposalTypeById(itemId)
                 .orElseThrow(() -> new CustomException(ErrorCode.ITEM_NOT_FOUND));
+        return ItemConverter.toItemDetailResponse(
+                item,
+                guideStepRepository.findAllByItemIdOrderByStepOrderAsc(itemId),
+                conditionCheckRepository.findAllByItemIdOrderBySortOrderAscIdAsc(itemId));
     }
 
     public List<ItemSummaryResponse> getItemsByCategory(Long categoryId) {

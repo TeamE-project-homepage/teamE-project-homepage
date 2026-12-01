@@ -18,8 +18,12 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.teame.bingo.domain.item.dto.ConditionCheckResponse;
+import com.teame.bingo.domain.item.dto.GuideStepResponse;
+import com.teame.bingo.domain.item.dto.ItemDetailResponse;
 import com.teame.bingo.domain.item.dto.ItemSummaryResponse;
 import com.teame.bingo.domain.item.dto.SearchItemResponse;
+import com.teame.bingo.domain.item.enums.Recyclable;
 import com.teame.bingo.domain.item.dto.SearchResponse;
 import com.teame.bingo.domain.item.service.ItemService;
 import com.teame.bingo.global.config.SecurityConfig;
@@ -59,9 +63,12 @@ class ItemControllerTest {
     }
 
     @Test
-    void returnsItemPublicly() throws Exception {
-        given(itemService.getItem(10L)).willReturn(
-                new ItemSummaryResponse(10L, "PET Bottle", 1L, "PL", "Plastic", 3L));
+    void returnsItemWithDisposalGuidePublicly() throws Exception {
+        given(itemService.getItem(10L)).willReturn(new ItemDetailResponse(
+                10L, "PET Bottle", 1L, "PL", "Plastic",
+                3L, "RECYCLABLE", "Recyclable Waste", Recyclable.CONDITIONAL, "if clean", "Use the clear PET bin.",
+                List.of(new GuideStepResponse(1, "Empty & rinse"), new GuideStepResponse(2, "Remove label")),
+                List.of(new ConditionCheckResponse(5L, "Empty & rinsed"))));
 
         mockMvc.perform(get("/api/items/10"))
                 .andExpect(status().isOk())
@@ -71,7 +78,17 @@ class ItemControllerTest {
                 .andExpect(jsonPath("$.data.categoryId").value(1))
                 .andExpect(jsonPath("$.data.categoryCode").value("PL"))
                 .andExpect(jsonPath("$.data.categoryName").value("Plastic"))
-                .andExpect(jsonPath("$.data.disposalTypeId").value(3));
+                .andExpect(jsonPath("$.data.disposalTypeId").value(3))
+                .andExpect(jsonPath("$.data.disposalTypeCode").value("RECYCLABLE"))
+                .andExpect(jsonPath("$.data.disposalTypeName").value("Recyclable Waste"))
+                .andExpect(jsonPath("$.data.recyclable").value("CONDITIONAL"))
+                .andExpect(jsonPath("$.data.statusNote").value("if clean"))
+                .andExpect(jsonPath("$.data.caution").value("Use the clear PET bin."))
+                .andExpect(jsonPath("$.data.steps[0].stepOrder").value(1))
+                .andExpect(jsonPath("$.data.steps[0].description").value("Empty & rinse"))
+                .andExpect(jsonPath("$.data.steps[1].description").value("Remove label"))
+                .andExpect(jsonPath("$.data.conditionChecks[0].conditionId").value(5))
+                .andExpect(jsonPath("$.data.conditionChecks[0].label").value("Empty & rinsed"));
     }
 
     @Test

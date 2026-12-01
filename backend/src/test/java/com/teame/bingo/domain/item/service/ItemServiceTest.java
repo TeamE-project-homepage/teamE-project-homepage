@@ -17,13 +17,21 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.teame.bingo.domain.item.dto.ConditionCheckResponse;
+import com.teame.bingo.domain.item.dto.GuideStepResponse;
+import com.teame.bingo.domain.item.dto.ItemDetailResponse;
 import com.teame.bingo.domain.item.dto.ItemSummaryResponse;
 import com.teame.bingo.domain.item.dto.SearchItemResponse;
 import com.teame.bingo.domain.item.dto.SearchResponse;
 import com.teame.bingo.domain.item.entity.Category;
+import com.teame.bingo.domain.item.entity.ConditionCheck;
 import com.teame.bingo.domain.item.entity.DisposalType;
+import com.teame.bingo.domain.item.entity.GuideStep;
 import com.teame.bingo.domain.item.entity.Item;
+import com.teame.bingo.domain.item.enums.Recyclable;
 import com.teame.bingo.domain.item.repository.CategoryRepository;
+import com.teame.bingo.domain.item.repository.ConditionCheckRepository;
+import com.teame.bingo.domain.item.repository.GuideStepRepository;
 import com.teame.bingo.domain.item.repository.ItemRepository;
 import com.teame.bingo.domain.item.repository.ItemSearchRow;
 import com.teame.bingo.global.exception.CustomException;
@@ -37,6 +45,12 @@ class ItemServiceTest {
 
     @Mock
     private CategoryRepository categoryRepository;
+
+    @Mock
+    private GuideStepRepository guideStepRepository;
+
+    @Mock
+    private ConditionCheckRepository conditionCheckRepository;
 
     @InjectMocks
     private ItemService itemService;
@@ -68,13 +82,19 @@ class ItemServiceTest {
     }
 
     @Test
-    void getItemMapsFoundItemToSummary() {
+    void getItemReturnsItemWithDisposalGuide() {
         Category category = Category.builder().id(1L).code("PL").name("Plastic").build();
         DisposalType type = DisposalType.builder().id(3L).code("RECYCLABLE").name("Recyclable Waste").build();
-        given(itemRepository.findWithCategoryById(10L)).willReturn(Optional.of(
-                Item.builder().id(10L).category(category).disposalType(type).name("Bottle").build()));
+        Item item = Item.builder().id(10L).category(category).disposalType(type).name("Bottle")
+                .recyclable(Recyclable.CONDITIONAL).statusNote("if clean").caution("Use the clear PET bin.").build();
+        given(itemRepository.findWithCategoryAndDisposalTypeById(10L)).willReturn(Optional.of(item));
+        given(guideStepRepository.findAllByItemIdOrderByStepOrderAsc(10L)).willReturn(List.of(
+                GuideStep.builder().id(1L).item(item).stepOrder(1).description("Empty & rinse").build(),
+                GuideStep.builder().id(2L).item(item).stepOrder(2).description("Remove label").build()));
+        given(conditionCheckRepository.findAllByItemIdOrderBySortOrderAscIdAsc(10L)).willReturn(List.of(
+                ConditionCheck.builder().id(5L).item(item).sortOrder(1).label("Empty & rinsed").build()));
 
-        ItemSummaryResponse result = itemService.getItem(10L);
+        ItemDetailResponse result = itemService.getItem(10L);
 
         assertThat(result.itemId()).isEqualTo(10L);
         assertThat(result.name()).isEqualTo("Bottle");
@@ -82,17 +102,42 @@ class ItemServiceTest {
         assertThat(result.categoryCode()).isEqualTo("PL");
         assertThat(result.categoryName()).isEqualTo("Plastic");
         assertThat(result.disposalTypeId()).isEqualTo(3L);
+        assertThat(result.disposalTypeCode()).isEqualTo("RECYCLABLE");
+        assertThat(result.disposalTypeName()).isEqualTo("Recyclable Waste");
+        assertThat(result.recyclable()).isEqualTo(Recyclable.CONDITIONAL);
+        assertThat(result.statusNote()).isEqualTo("if clean");
+        assertThat(result.caution()).isEqualTo("Use the clear PET bin.");
+        assertThat(result.steps()).containsExactly(
+                new GuideStepResponse(1, "Empty & rinse"), new GuideStepResponse(2, "Remove label"));
+        assertThat(result.conditionChecks()).containsExactly(new ConditionCheckResponse(5L, "Empty & rinsed"));
+    }
+
+    @Test
+    void getItemReturnsEmptyGuideListsWhenItemHasNone() {
+        Category category = Category.builder().id(1L).code("PL").name("Plastic").build();
+        DisposalType type = DisposalType.builder().id(3L).code("GENERAL").name("General Waste").build();
+        given(itemRepository.findWithCategoryAndDisposalTypeById(10L)).willReturn(Optional.of(
+                Item.builder().id(10L).category(category).disposalType(type).name("Toothbrush")
+                        .recyclable(Recyclable.NOT_RECYCLABLE).build()));
+        given(guideStepRepository.findAllByItemIdOrderByStepOrderAsc(10L)).willReturn(List.of());
+        given(conditionCheckRepository.findAllByItemIdOrderBySortOrderAscIdAsc(10L)).willReturn(List.of());
+
+        ItemDetailResponse result = itemService.getItem(10L);
+
+        assertThat(result.steps()).isEmpty();
+        assertThat(result.conditionChecks()).isEmpty();
     }
 
     @Test
     void getItemThrowsWhenItemMissing() {
-        given(itemRepository.findWithCategoryById(99L)).willReturn(Optional.empty());
+        given(itemRepository.findWithCategoryAndDisposalTypeById(99L)).willReturn(Optional.empty());
 
         assertThatThrownBy(() -> itemService.getItem(99L))
                 .isInstanceOfSatisfying(CustomException.class, e -> {
                     assertThat(e.getErrorCode()).isEqualTo(ErrorCode.ITEM_NOT_FOUND);
                     assertThat(e.getMessage()).isEqualTo("Item not found.");
                 });
+        verifyNoInteractions(guideStepRepository, conditionCheckRepository);
     }
 
     @Test

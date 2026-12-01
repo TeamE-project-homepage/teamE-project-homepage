@@ -31,6 +31,7 @@ function createCard(item) {
   const link = document.createElement("a");
   link.className = "card";
   link.href = "result.html?item=" + encodeURIComponent(item.id);
+  link.dataset.category = item.category;
 
   const image = document.createElement("div");
   image.className = "card-image";

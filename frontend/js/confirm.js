@@ -22,6 +22,7 @@ function createCandidateCard(item) {
   card.type = "button";
   card.className = "card";
   card.dataset.itemId = String(item.id);
+  if (item.category) card.dataset.category = item.category;
   card.setAttribute("aria-pressed", "false");
 
   const image = document.createElement("div");

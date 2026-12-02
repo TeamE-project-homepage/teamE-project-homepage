@@ -156,6 +156,140 @@ async function renderDistrictRules(item) {
     renderRule(rule);
   }
 }
+// 재활용 여부에 따라 배너 문구와 색을 정한다. 색이 없어도 문구로 읽을 수 있게 한다
+const STATUS_LABELS = {
+  RECYCLABLE: { label: "Recyclable", state: "recyclable", page: "page-top-lime" },
+  CONDITIONAL: { label: "Recyclable", state: "conditional", page: "page-top-lime" },
+  NOT_RECYCLABLE: { label: "Not recyclable", state: "not-recyclable", page: "page-top-red" },
+};
+
+function renderClassification(item) {
+  const type = document.getElementById("result-type");
+  const status = document.getElementById("result-status");
+
+  if (!item.disposalTypeName) {
+    type.textContent = "Classification unavailable";
+    status.hidden = true;
+    return;
+  }
+  type.textContent = item.disposalTypeName;
+
+  const look = STATUS_LABELS[item.recyclable];
+  if (!look) {
+    status.hidden = true;
+    return;
+  }
+  document.body.classList.remove("page-top-lime", "page-top-red");
+  document.body.classList.add(look.page);
+  status.dataset.state = look.state;
+  document.getElementById("result-status-label").textContent = look.label;
+  document.getElementById("result-status-note").textContent = item.statusNote;
+  status.hidden = false;
+}
+
+// 단계 문구의 낱말을 보고 아이콘을 고른다. 맞는 아이콘이 없으면 회색 칸으로 둔다
+// 위에서부터 먼저 맞는 규칙을 쓰므로 구체적인 규칙을 앞에 둔다
+const STEP_ICON_RULES = [
+  ["separate", /keep it out of|keep out of/i],
+  ["check", /gas/i],
+  ["report", /report|pay|fee|mark the item/i],
+  ["pickup", /pickup|collection|book |handover|return to a store|collection box/i],
+  ["food", /food|soup|crumbs|scrape|drain/i],
+  ["rinse", /rinse|empty|spray|gas|dry/i],
+  ["label", /label|tape|foil|peel|personal info/i],
+  ["separate", /remove|separate|tear|loose caps|out of|keep out|do not mix/i],
+  ["box", /flatten|stack|crush|ball it up|scrunch|wrap|mark the item/i],
+  ["recycle", /recycle|plastics|carton|cans|glass|metal/i],
+  ["bin", /bag|sack|bin|put out|put in/i],
+  ["check", /check|cap|keep|use /i],
+];
+
+function stepIcon(text) {
+  const rule = STEP_ICON_RULES.find(([, pattern]) => pattern.test(text));
+  return rule ? rule[0] : "";
+}
+
+function renderSteps(steps) {
+  const list = document.getElementById("steps-list");
+  const empty = document.getElementById("steps-empty");
+  list.replaceChildren();
+
+  // 다른 품목의 단계나 공통 절차를 대신 보여주지 않고, 없다는 것만 알린다
+  if (steps.length === 0) {
+    empty.textContent = "Step-by-step instructions are not available for this item yet.";
+    empty.hidden = false;
+    list.hidden = true;
+    return;
+  }
+
+  steps.forEach((step) => {
+    const row = document.createElement("li");
+    row.className = "step";
+    const image = document.createElement("div");
+    image.className = "step-image";
+    const icon = stepIcon(step.text);
+    if (icon) image.dataset.icon = icon;
+    image.setAttribute("aria-hidden", "true");
+    const text = document.createElement("p");
+    text.textContent = step.text;
+    row.append(image, text);
+    list.appendChild(row);
+  });
+  empty.hidden = true;
+  list.hidden = false;
+}
+
+// 주의사항은 단계 목록 아래에 한 번만 붙인다
+function renderCaution(caution) {
+  const section = document.getElementById("steps-list").parentElement;
+  section.querySelectorAll(".item-caution").forEach((node) => node.remove());
+  if (!caution) return;
+  const notice = document.createElement("div");
+  notice.className = "notice section item-caution";
+  const text = document.createElement("p");
+  text.textContent = caution;
+  notice.appendChild(text);
+  section.appendChild(notice);
+}
+
+// 체크리스트는 이 품목의 항목만 그린다. 체크는 준비 상태만 보여주고 배출 유형은 바꾸지 않는다
+function renderChecklist(item) {
+  const button = document.getElementById("check-condition");
+  const box = document.getElementById("checklist-items");
+  const hint = document.getElementById("checklist-hint");
+  box.replaceChildren();
+
+  if (item.conditionChecks.length === 0) {
+    button.hidden = true;
+    return;
+  }
+
+  item.conditionChecks.forEach((check) => {
+    const label = document.createElement("label");
+    label.className = "check-item";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = check.id;
+    label.append(input, " " + check.label);
+    box.appendChild(label);
+  });
+
+  const total = item.conditionChecks.length;
+  const baseHint =
+    item.recyclable === "CONDITIONAL"
+      ? "Recyclable only if all are checked"
+      : "Get these ready before you put it out";
+
+  // 몇 개가 남았는지 알려 준다
+  function updateHint() {
+    const done = box.querySelectorAll("input:checked").length;
+    hint.textContent =
+      done === total ? "All set. " + baseHint + "." : baseHint + " (" + done + "/" + total + " done)";
+  }
+  box.addEventListener("change", updateHint);
+  updateHint();
+  button.hidden = false;
+}
 
 async function renderResultPage() {
   const itemName = document.getElementById("result-item");
@@ -163,7 +297,7 @@ async function renderResultPage() {
   const status = document.getElementById("result-status");
   const checkCondition = document.getElementById("check-condition");
 
-  // 체크리스트 API가 아직 없어서, 연결되기 전까지는 진입 버튼을 숨긴다
+  // 품목을 불러오기 전에는 체크리스트 진입 버튼을 숨긴다
   checkCondition.hidden = true;
 
   // 품목을 못 불러왔을 때 배너에 안내를 보여주고, 거짓 상태(Recyclable 등)와 지역 정보 표는 숨긴다
@@ -172,6 +306,7 @@ async function renderResultPage() {
     type.textContent = message;
     status.hidden = true;
     document.getElementById("district-rules").hidden = true;
+    document.getElementById("steps-list").parentElement.hidden = true;
   }
 
   const itemId = getItemId();
@@ -199,8 +334,10 @@ async function renderResultPage() {
   document.title = item.name + " | BinGo";
   itemName.textContent = item.name;
 
-  // 배출 유형 이름과 단계는 아직 서버 API가 없어서 확인 불가로 보여준다
-  type.textContent = "Classification unavailable";
+  renderClassification(item);
+  renderSteps(item.steps);
+  renderCaution(item.caution);
+  renderChecklist(item);
 
   // 지역 정보는 실패해도 품목 이름과 분류는 계속 보여준다
   renderDistrictRules(item);

@@ -76,14 +76,29 @@ async function searchItems(q) {
 }
 
 // 서버의 품목 1개를 화면이 쓰는 모양으로 바꾼다. disposalTypeId는 배출 유형 번호
+// recyclable은 RECYCLABLE, CONDITIONAL, NOT_RECYCLABLE 중 하나이고, 값이 없으면 빈 문자열이다
+// steps는 순서대로 정렬한 준비 단계, conditionChecks는 체크리스트 항목이다
 async function fetchItem(itemId) {
   const item = await apiGet("/api/items/" + encodeURIComponent(itemId));
+  const steps = (item.steps || [])
+    .slice()
+    .sort((a, b) => a.stepOrder - b.stepOrder)
+    .map((step) => ({ order: step.stepOrder, text: step.description }));
   return {
     id: item.itemId,
     name: item.name,
     category: item.categoryId,
     categoryName: item.categoryName,
     disposalTypeId: item.disposalTypeId,
+    disposalTypeName: item.disposalTypeName || "",
+    recyclable: item.recyclable || "",
+    statusNote: item.statusNote || "",
+    caution: item.caution || "",
+    steps: steps,
+    conditionChecks: (item.conditionChecks || []).map((check) => ({
+      id: check.conditionId,
+      label: check.label,
+    })),
   };
 }
 

@@ -2,6 +2,7 @@ function createCategoryCard(category) {
   const link = document.createElement("a");
   link.className = "card";
   link.href = "items.html?category=" + encodeURIComponent(category.id);
+  link.dataset.category = category.id;
 
   const image = document.createElement("div");
   image.className = "card-image";

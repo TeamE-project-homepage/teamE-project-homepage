@@ -27,12 +27,11 @@
     <button class="btn btn-block btn-secondary" id="save-guide" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg>Save guide</button>
 
     <section class="panel section" aria-labelledby="steps-title">
-      <h2 id="steps-title">3 Steps</h2>
-      <ol class="steps" id="steps-list">
-        <li class="step"><div class="step-image"></div><p>Step 1</p></li>
-        <li class="step"><div class="step-image"></div><p>Step 2</p></li>
-        <li class="step"><div class="step-image"></div><p>Step 3</p></li>
-      </ol>
+      <h2 id="steps-title">Disposal steps</h2>
+      <p class="muted" id="steps-empty">Step-by-step instructions are coming soon.</p>
+      <!-- When the steps are connected: add <li class="step"><div class="step-image" data-icon="rinse"></div><p>...</p></li>
+           items to this list, remove its hidden attribute and hide #steps-empty. -->
+      <ol class="steps" id="steps-list" hidden></ol>
     </section>
 
     <section class="section" aria-labelledby="rules-title">

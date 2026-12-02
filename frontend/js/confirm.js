@@ -22,6 +22,7 @@ function createCandidateCard(item) {
   card.type = "button";
   card.className = "card";
   card.dataset.itemId = String(item.id);
+  if (item.category) card.dataset.category = item.category;
   card.setAttribute("aria-pressed", "false");
 
   const image = document.createElement("div");
@@ -32,6 +33,8 @@ function createCandidateCard(item) {
   title.className = "card-title";
   title.textContent = item.name;
 
+  // 예전 HTML이 캐시에 남아 사진 스크립트가 없어도 목록은 보여야 한다
+  if (typeof showItemPhoto === "function") showItemPhoto(image, item.name);
   card.append(image, title);
 
   if (item.categoryName) {

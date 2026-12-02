@@ -89,15 +89,35 @@
 }
 .card:hover { border-color: var(--color-lime-600); }
 .card-image {
-  display: grid; place-items: center; aspect-ratio: 6 / 5; margin-bottom: 0.5rem; overflow: hidden;
+  position: relative; display: grid; place-items: center; aspect-ratio: 6 / 5; margin-bottom: 0.5rem; overflow: hidden;
   border-radius: 18px; background: var(--color-gray-50);
   font-size: 0.75rem; color: var(--color-gray-400);
 }
-.card-image img { width: 100%; height: 100%; object-fit: contain; }
+/* item photo: fills the whole image area. Two kinds are shown whole instead, so nothing is cut off:
+   photos with a white background (.white) sit on a white area, and photos that had a transparent background (.cutout)
+   were saved on white, which multiply blends into the grey tile. The category icon is removed either way. */
+.card-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card-image img.cutout { padding: 0.5rem; object-fit: contain; mix-blend-mode: multiply; }
+.card-image img.white { padding: 0.25rem; object-fit: contain; }
+.card-image:has(img.white) { background-color: var(--color-white); }
+.card[data-category] .card-image:has(img) { background-image: none; }
+/* category icons: the JavaScript puts data-category (the categoryId from the API) on each card, and the picture comes from here.
+   The API has no item photos, so item cards show the icon of their category. */
+.card[data-category] .card-image { font-size: 0; background-repeat: no-repeat; background-position: center; background-size: 2.75rem; }
+.card[data-category="1"] .card-image { background-image: url("../images/categories/plastic.svg"); }
+.card[data-category="2"] .card-image { background-image: url("../images/categories/vinyl.svg"); }
+.card[data-category="3"] .card-image { background-image: url("../images/categories/paper.svg"); }
+.card[data-category="4"] .card-image { background-image: url("../images/categories/glass.svg"); }
+.card[data-category="5"] .card-image { background-image: url("../images/categories/metal.svg"); }
+.card[data-category="6"] .card-image { background-image: url("../images/categories/appliances.svg"); }
+.card[data-category="7"] .card-image { background-image: url("../images/categories/furniture.svg"); }
+.card[data-category="8"] .card-image { background-image: url("../images/categories/clothing.svg"); }
+.card[data-category="9"] .card-image { background-image: url("../images/categories/food.svg"); }
+.card[data-category="10"] .card-image { background-image: url("../images/categories/bulky-waste.svg"); }
 .card-title { padding-inline: 0.375rem; font-weight: 700; font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
 /* category cards on Home: small icon tile instead of a large image */
 #category-grid .card { padding: 0.9375rem; border-radius: var(--radius-card); }
-#category-grid .card-image { width: 2.375rem; height: 2.375rem; aspect-ratio: auto; margin-bottom: 0.5rem; border-radius: 13px; background: var(--color-lime-100); font-size: 0; }
+#category-grid .card-image { width: 2.375rem; height: 2.375rem; aspect-ratio: auto; margin-bottom: 0.5rem; border-radius: 13px; background-color: var(--color-lime-100); background-size: 90%; font-size: 0; }
 #category-grid .card-title { display: block; padding-inline: 0; font-size: 1rem; }
 #category-grid .card-title::after { content: "Explore items"; display: block; margin-top: 0.1875rem; font-size: 0.8125rem; font-weight: 400; line-height: 1.5; color: var(--color-gray-500); }
 .card-sub { padding-inline: 0.375rem; font-size: 0.875rem; color: var(--color-gray-500); }
@@ -157,6 +177,29 @@
 .step + .step { border-top: 1px solid var(--color-line); }
 @media (min-width: 640px) { .step + .step { border-top: 0; } }
 .step-image { flex: none; width: 3rem; height: 3rem; border-radius: 14px; background: var(--color-gray-50); }
+/* step icons: put data-icon on .step-image (rinse, label, bin, food, box, recycle, pickup, report, check, separate).
+   Without data-icon the grey square stays. Not-recyclable pages (body.page-top-red) get the red set. */
+.step-image[data-icon] { background-color: transparent; background-repeat: no-repeat; background-position: center; background-size: contain; }
+.step-image[data-icon="rinse"] { background-image: url("../images/steps/rinse.svg"); }
+.step-image[data-icon="label"] { background-image: url("../images/steps/label.svg"); }
+.step-image[data-icon="bin"] { background-image: url("../images/steps/bin.svg"); }
+.step-image[data-icon="food"] { background-image: url("../images/steps/food.svg"); }
+.step-image[data-icon="box"] { background-image: url("../images/steps/box.svg"); }
+.step-image[data-icon="recycle"] { background-image: url("../images/steps/recycle.svg"); }
+.step-image[data-icon="pickup"] { background-image: url("../images/steps/pickup.svg"); }
+.step-image[data-icon="report"] { background-image: url("../images/steps/report.svg"); }
+.step-image[data-icon="check"] { background-image: url("../images/steps/check.svg"); }
+.step-image[data-icon="separate"] { background-image: url("../images/steps/separate.svg"); }
+.page-top-red .step-image[data-icon="rinse"] { background-image: url("../images/steps/rinse-red.svg"); }
+.page-top-red .step-image[data-icon="label"] { background-image: url("../images/steps/label-red.svg"); }
+.page-top-red .step-image[data-icon="bin"] { background-image: url("../images/steps/bin-red.svg"); }
+.page-top-red .step-image[data-icon="food"] { background-image: url("../images/steps/food-red.svg"); }
+.page-top-red .step-image[data-icon="box"] { background-image: url("../images/steps/box-red.svg"); }
+.page-top-red .step-image[data-icon="recycle"] { background-image: url("../images/steps/recycle-red.svg"); }
+.page-top-red .step-image[data-icon="pickup"] { background-image: url("../images/steps/pickup-red.svg"); }
+.page-top-red .step-image[data-icon="report"] { background-image: url("../images/steps/report-red.svg"); }
+.page-top-red .step-image[data-icon="check"] { background-image: url("../images/steps/check-red.svg"); }
+.page-top-red .step-image[data-icon="separate"] { background-image: url("../images/steps/separate-red.svg"); }
 
 /* key/value info (district rules) */
 .info-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1rem; }

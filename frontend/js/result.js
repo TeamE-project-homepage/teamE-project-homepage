@@ -252,6 +252,44 @@ function renderCaution(caution) {
   section.appendChild(notice);
 }
 
+// 체크리스트는 이 품목의 항목만 그린다. 체크는 준비 상태만 보여주고 배출 유형은 바꾸지 않는다
+function renderChecklist(item) {
+  const button = document.getElementById("check-condition");
+  const box = document.getElementById("checklist-items");
+  const hint = document.getElementById("checklist-hint");
+  box.replaceChildren();
+
+  if (item.conditionChecks.length === 0) {
+    button.hidden = true;
+    return;
+  }
+
+  item.conditionChecks.forEach((check) => {
+    const label = document.createElement("label");
+    label.className = "check-item";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = check.id;
+    label.append(input, " " + check.label);
+    box.appendChild(label);
+  });
+
+  const total = item.conditionChecks.length;
+  const baseHint =
+    item.recyclable === "CONDITIONAL"
+      ? "Recyclable only if all are checked"
+      : "Get these ready before you put it out";
+
+  // 몇 개가 남았는지 알려 준다
+  function updateHint() {
+    const done = box.querySelectorAll("input:checked").length;
+    hint.textContent =
+      done === total ? "All set. " + baseHint + "." : baseHint + " (" + done + "/" + total + " done)";
+  }
+  box.addEventListener("change", updateHint);
+  updateHint();
+  button.hidden = false;
+}
 
 async function renderResultPage() {
   const itemName = document.getElementById("result-item");
@@ -259,7 +297,7 @@ async function renderResultPage() {
   const status = document.getElementById("result-status");
   const checkCondition = document.getElementById("check-condition");
 
-  // 체크리스트 API가 아직 없어서, 연결되기 전까지는 진입 버튼을 숨긴다
+  // 품목을 불러오기 전에는 체크리스트 진입 버튼을 숨긴다
   checkCondition.hidden = true;
 
   // 품목을 못 불러왔을 때 배너에 안내를 보여주고, 거짓 상태(Recyclable 등)와 지역 정보 표는 숨긴다
@@ -299,6 +337,7 @@ async function renderResultPage() {
   renderClassification(item);
   renderSteps(item.steps);
   renderCaution(item.caution);
+  renderChecklist(item);
 
   // 지역 정보는 실패해도 품목 이름과 분류는 계속 보여준다
   renderDistrictRules(item);

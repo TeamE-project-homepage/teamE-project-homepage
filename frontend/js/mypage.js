@@ -50,11 +50,6 @@ async function loadProfile(user) {
   }
 }
 
-// 최근 검색은 다음 PR에서 연결한다. 그 전까지는 가짜 목록이 보이지 않게 숨긴다
-function hideUnconnectedSections() {
-  document.getElementById("recent-list").closest("section").hidden = true;
-}
-
 const BOOKMARK_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg>';
 
@@ -142,6 +137,127 @@ function setUpLogout() {
   });
 }
 
+const CLOCK_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const CLOSE_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+// 글자 검색은 그 검색을 다시 하고, 사진 검색은 그때 고른 품목 결과를 연다
+function recentLink(history) {
+  if (history.type === "PHOTO" && history.item) {
+    return { text: "Photo: " + history.item.name, href: "result.html?item=" + encodeURIComponent(history.item.id) };
+  }
+  return { text: history.keyword, href: "items.html?q=" + encodeURIComponent(history.keyword) };
+}
+
+function renderRecentSearches(histories) {
+  const list = document.getElementById("recent-list");
+  const empty = document.getElementById("recent-empty");
+  const clearButton = document.getElementById("clear-recent");
+  list.replaceChildren();
+  list.hidden = histories.length === 0;
+  empty.hidden = histories.length !== 0;
+  clearButton.hidden = histories.length === 0;
+
+  histories.forEach((history) => {
+    const { text, href } = recentLink(history);
+    const row = document.createElement("li");
+    row.className = "recent-item";
+    row.innerHTML = CLOCK_ICON;
+
+    const link = document.createElement("a");
+    link.className = "grow";
+    link.href = href;
+    link.textContent = text;
+
+    const remove = document.createElement("button");
+    remove.className = "icon-btn";
+    remove.type = "button";
+    remove.setAttribute("aria-label", "Remove " + text + " from recent searches");
+    remove.innerHTML = CLOSE_ICON;
+    remove.addEventListener("click", () => removeRecentSearch(history.id, remove));
+
+    row.append(link, remove);
+    list.appendChild(row);
+  });
+}
+
+async function loadRecentSearches() {
+  try {
+    renderRecentSearches(await fetchSearchHistories(10));
+  } catch (e) {
+    document.getElementById("recent-list").hidden = true;
+    document.getElementById("clear-recent").hidden = true;
+    const empty = document.getElementById("recent-empty");
+    empty.textContent = "Could not load your recent searches. Please refresh to try again.";
+    empty.hidden = false;
+  }
+}
+
+// 최근 검색 삭제가 실패하면 목록 아래에 안내와 다시 시도 버튼을 보여준다
+// retryAction은 Try again을 눌렀을 때 다시 할 일(하나 삭제 또는 전체 삭제)이다
+function showRecentError(message, retryAction) {
+  let box = document.getElementById("recent-error");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "recent-error";
+    box.className = "state";
+    box.dataset.state = "error";
+    box.setAttribute("role", "alert");
+    const text = document.createElement("p");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-secondary state-retry";
+    retry.textContent = "Try again";
+    box.append(text, retry);
+    document.getElementById("recent-empty").after(box);
+  }
+  box.querySelector("p").textContent = message;
+  box.querySelector("button").onclick = retryAction;
+  box.hidden = false;
+}
+
+function hideRecentError() {
+  const box = document.getElementById("recent-error");
+  if (box) box.hidden = true;
+}
+
+async function removeRecentSearch(historyId, button) {
+  button.disabled = true;
+  hideRecentError();
+  try {
+    await deleteSearchHistory(historyId);
+  } catch (e) {
+    button.disabled = false;
+    showRecentError("Could not remove this search. Please try again.", () =>
+      removeRecentSearch(historyId, button)
+    );
+    return;
+  }
+  await loadRecentSearches();
+}
+
+function setUpClearRecent() {
+  const button = document.getElementById("clear-recent");
+
+  async function clearAll() {
+    button.disabled = true;
+    hideRecentError();
+    try {
+      await clearSearchHistories();
+    } catch (e) {
+      // 실패하면 목록은 그대로 두고, 안내와 다시 시도 버튼을 보여준다
+      button.disabled = false;
+      showRecentError("Could not clear your recent searches. Please try again.", clearAll);
+      return;
+    }
+    button.disabled = false;
+    await loadRecentSearches();
+  }
+
+  button.addEventListener("click", clearAll);
+}
+
 async function initMyPage() {
   const user = await getCurrentUser();
   if (!user) {
@@ -149,9 +265,10 @@ async function initMyPage() {
     return;
   }
 
-  hideUnconnectedSections();
   setUpLogout();
   loadSavedGuides();
+  setUpClearRecent();
+  loadRecentSearches();
 
   // 서버 프로필을 못 받아도 로그인 정보로 이름과 이메일은 보여준다
   renderProfile({}, user);

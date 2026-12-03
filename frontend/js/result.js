@@ -381,6 +381,31 @@ async function setUpSaveGuide(item) {
   });
 }
 
+// 검색이나 사진으로 연 결과만 최근 검색에 남긴다. 실패해도 결과 화면에는 영향이 없다
+async function recordSearch(item) {
+  const params = new URLSearchParams(window.location.search);
+  const keyword = (params.get("q") || "").trim().slice(0, 100);
+  const fromPhoto = params.get("from") === "photo";
+  if (!keyword && !fromPhoto) return;
+
+  // 새로고침해도 두 번 남지 않게 주소에서 q와 from을 지운다 (화면 이동 없이 주소만 바뀐다)
+  params.delete("q");
+  params.delete("from");
+  history.replaceState(null, "", window.location.pathname + "?" + params.toString() + window.location.hash);
+
+  // 비회원은 기록하지 않는다
+  if (!(await getCurrentUser())) return;
+
+  const entry = fromPhoto
+    ? { searchType: "PHOTO", resultItemId: item.id }
+    : { searchType: "TEXT", keyword: keyword, resultItemId: item.id };
+  try {
+    await saveSearchHistory(entry);
+  } catch (e) {
+    // 기록은 부가 기능이라 실패해도 사용자에게 알리지 않는다
+  }
+}
+
 async function renderResultPage() {
   const itemName = document.getElementById("result-item");
   const type = document.getElementById("result-type");
@@ -433,6 +458,7 @@ async function renderResultPage() {
   renderCaution(item.caution);
   renderChecklist(item);
   setUpSaveGuide(item);
+  recordSearch(item);
 
   // 지역 정보는 실패해도 품목 이름과 분류는 계속 보여준다
   renderDistrictRules(item);

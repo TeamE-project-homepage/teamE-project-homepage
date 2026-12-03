@@ -250,3 +250,35 @@ async function unsaveGuide(itemId) {
   const result = await apiAuthRequest("DELETE", "/api/me/saved-guides/" + encodeURIComponent(itemId));
   return result.saved === true;
 }
+
+// 최근 검색 목록. 최신 순이다. 사진 검색은 keyword가 없고 item만 있다
+async function fetchSearchHistories(limit) {
+  const histories = await apiAuthRequest(
+    "GET",
+    "/api/me/search-histories?limit=" + encodeURIComponent(limit || 10)
+  );
+  return histories.map((history) => ({
+    id: history.historyId,
+    type: history.searchType,
+    keyword: history.keyword || "",
+    item: history.resultItem
+      ? { id: history.resultItem.itemId, name: history.resultItem.name }
+      : null,
+    searchedAt: history.searchedAt,
+  }));
+}
+
+// 검색 기록 1건을 남긴다
+// 글자 검색: { searchType: "TEXT", keyword, resultItemId }
+// 사진 검색: { searchType: "PHOTO", resultItemId } (keyword는 보내면 안 된다)
+async function saveSearchHistory(entry) {
+  return apiAuthRequest("POST", "/api/me/search-histories", entry);
+}
+
+async function deleteSearchHistory(historyId) {
+  await apiAuthRequest("DELETE", "/api/me/search-histories/" + encodeURIComponent(historyId));
+}
+
+async function clearSearchHistories() {
+  await apiAuthRequest("DELETE", "/api/me/search-histories");
+}

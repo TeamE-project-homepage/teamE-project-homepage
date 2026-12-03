@@ -209,3 +209,27 @@ async function fetchMe() {
     name: me.name || "",
   };
 }
+
+// 로그인한 사용자가 저장한 가이드 목록. 최근에 저장한 순서다
+async function fetchSavedGuides() {
+  const guides = await apiAuthRequest("GET", "/api/me/saved-guides");
+  return guides.map((guide) => ({
+    id: guide.item.itemId,
+    name: guide.item.name,
+    category: guide.item.categoryId,
+    categoryName: guide.item.categoryName,
+    savedAt: guide.savedAt,
+  }));
+}
+
+// 가이드를 저장한다. 이미 저장한 품목이어도 한 건만 남는다
+async function saveGuide(itemId) {
+  const result = await apiAuthRequest("PUT", "/api/me/saved-guides/" + encodeURIComponent(itemId));
+  return result.saved === true;
+}
+
+// 저장을 해제한다. 저장하지 않은 품목이어도 성공으로 처리된다
+async function unsaveGuide(itemId) {
+  const result = await apiAuthRequest("DELETE", "/api/me/saved-guides/" + encodeURIComponent(itemId));
+  return result.saved === true;
+}

@@ -54,17 +54,17 @@ async function renderItemsPage() {
   const grid = document.getElementById("item-grid");
   const empty = document.getElementById("items-empty");
   const emptyText = document.getElementById("items-empty-text");
+  const retry = document.getElementById("items-retry");
   const input = document.querySelector('.search-form input[name="q"]');
 
   input.value = q;
   grid.replaceChildren();
   empty.hidden = true;
 
-  // state: "empty" = 결과 없음, "error" = 서버 연결·응답 문제
+  // state: "empty" = 결과 없음, "error" = 서버 연결·응답 문제, "waking" = 서버가 깨어나는 중
+  // Try again 버튼은 error일 때만 보인다
   function showEmpty(message, state) {
-    empty.dataset.state = state;
-    emptyText.textContent = message;
-    empty.hidden = false;
+    setLoadState(empty, emptyText, retry, state, message);
   }
 
   const keyword = normalize(q);
@@ -88,7 +88,7 @@ async function renderItemsPage() {
   let categories = [];
   let items;
   try {
-    [categories, items] = await Promise.all([
+    const requests = Promise.all([
       category ? fetchCategories() : Promise.resolve([]),
       keyword
         ? category
@@ -96,6 +96,7 @@ async function renderItemsPage() {
           : searchItems(q)
         : fetchItems(category),
     ]);
+    [categories, items] = await whileWaking(requests, () => showEmpty(WAKING_MESSAGE, "waking"));
   } catch (e) {
     count.textContent = "";
     if (category && !keyword && (e.code === "CATEGORY_404" || e.code === "COMMON_400")) {
@@ -110,6 +111,8 @@ async function renderItemsPage() {
     return;
   }
 
+  // 서버가 깨어나는 중 안내가 떠 있었다면 지운다
+  empty.hidden = true;
   if (category) {
     const categoryInfo = categories.find((c) => String(c.id) === category);
     if (!categoryInfo) {
@@ -138,5 +141,8 @@ async function renderItemsPage() {
 
   shown.forEach((item) => grid.appendChild(createCard(item)));
 }
+
+// 실패한 뒤 Try again을 누르면 다시 불러온다
+document.getElementById("items-retry").addEventListener("click", renderItemsPage);
 
 renderItemsPage();

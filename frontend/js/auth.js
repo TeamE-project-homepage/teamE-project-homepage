@@ -56,6 +56,8 @@ async function logIn(email, password) {
   if (error) throw new Error(authErrorMessage(error));
 }
 
+// 로그아웃하고 실패하면 에러를 던져서 부른 쪽이 안내할 수 있게 한다
 async function logOut() {
-  await supabaseClient.auth.signOut();
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) throw new Error(authErrorMessage(error));
 }

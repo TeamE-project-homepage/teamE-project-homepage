@@ -30,7 +30,11 @@ async function searchInCategory(q, category) {
 function createCard(item) {
   const link = document.createElement("a");
   link.className = "card";
-  link.href = "result.html?item=" + encodeURIComponent(item.id);
+  // 검색으로 연 결과는 최근 검색에 남길 수 있게 검색어를 같이 넘긴다
+  const { q } = getParams();
+  let href = "result.html?item=" + encodeURIComponent(item.id);
+  if (q.trim()) href += "&q=" + encodeURIComponent(q.trim());
+  link.href = href;
   link.dataset.category = item.category;
 
   const image = document.createElement("div");

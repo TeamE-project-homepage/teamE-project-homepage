@@ -50,7 +50,7 @@ function selectCandidate(id) {
   candidateGrid.querySelectorAll(".card").forEach((card) => {
     card.setAttribute("aria-pressed", String(card.dataset.itemId === String(id)));
   });
-  confirmLink.href = "result.html?item=" + encodeURIComponent(id);
+  confirmLink.href = "result.html?item=" + encodeURIComponent(id) + "&from=photo";
   confirmLink.removeAttribute("aria-disabled");
 }
 

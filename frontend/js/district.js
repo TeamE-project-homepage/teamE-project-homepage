@@ -45,16 +45,21 @@ async function renderDistrictPage() {
   const select = document.getElementById("district");
   const list = document.getElementById("district-list");
   const status = document.getElementById("district-status");
+  const retry = document.getElementById("districts-retry");
 
-  status.textContent = "Loading districts... The server may take a moment to wake up.";
+  setLoadState(status, status, retry, "loading", "Loading districts...");
 
   try {
-    districts = await fetchDistricts();
+    districts = await whileWaking(fetchDistricts(), () =>
+      setLoadState(status, status, retry, "waking", WAKING_MESSAGE)
+    );
   } catch (e) {
-    status.textContent = e.message;
+    setLoadState(status, status, retry, "error", e.message);
     return;
   }
 
+  // 불러오기가 끝나면 상태 모양을 지우고 평소 안내 문구로 돌아간다
+  delete status.dataset.state;
   renderDistrictList(select, list);
 
   // 예전 가짜 코드(예: "jongno")가 저장돼 있으면 목록에 없으므로 선택 안 됨
@@ -69,5 +74,8 @@ async function renderDistrictPage() {
     status.textContent = "Please select your district.";
   }
 }
+
+// 실패한 뒤 Try again을 누르면 다시 불러온다
+document.getElementById("districts-retry").addEventListener("click", renderDistrictPage);
 
 renderDistrictPage();

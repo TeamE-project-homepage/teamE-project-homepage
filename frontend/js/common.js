@@ -37,3 +37,13 @@ function renderDistrictBar() {
 }
 
 renderDistrictBar();
+
+
+// 상태 칸의 모양(data-state)과 문구를 바꾼다. state는 loading, waking, error, empty 중 하나다
+// 다시 시도 버튼은 error일 때만 보여준다. 모양은 components.css의 .state 규칙이 맡는다
+function setLoadState(box, textElement, retryButton, state, message) {
+  box.dataset.state = state;
+  textElement.textContent = message;
+  box.hidden = false;
+  if (retryButton) retryButton.hidden = state !== "error";
+}

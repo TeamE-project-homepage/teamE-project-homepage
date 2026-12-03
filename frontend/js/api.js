@@ -8,29 +8,69 @@ class ApiError extends Error {
   }
 }
 
+// Render 무료 서버는 한동안 쉬면 잠들고, 깨어나는 데 1분 가까이 걸릴 수 있다
+// 그래서 제한시간은 넉넉히 두고, 몇 초가 지나면 "깨어나는 중" 안내로 바꾼다
+const REQUEST_TIMEOUT_MS = 70000;
+const PHOTO_TIMEOUT_MS = 90000;
+const WAKING_NOTICE_MS = 5000;
+const WAKING_MESSAGE = "The server is waking up. This can take up to a minute...";
+
+// 응답 헤더뿐 아니라 본문(JSON)을 다 받을 때까지 제한시간을 잰다
+// 제한시간이 지나면 요청을 끊고 TIMEOUT 에러를 낸다. 그 밖의 연결 실패는 NETWORK 에러다
+// 돌려주는 값은 { response, body }이고, 본문이 JSON이 아니면 body는 null이다
+async function fetchJsonWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+    let body = null;
+    try {
+      body = await response.json();
+    } catch (e) {
+      // 본문을 읽다가 제한시간이 지난 경우는 아래 catch에서 TIMEOUT으로 바꾼다
+      if (controller.signal.aborted) throw e;
+      body = null;
+    }
+    return { response: response, body: body };
+  } catch (e) {
+    if (controller.signal.aborted) {
+      throw new ApiError("TIMEOUT", "The server is taking too long to respond. Please try again.");
+    }
+    throw new ApiError("NETWORK", "Could not reach the server. Please try again.");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 요청이 WAKING_NOTICE_MS보다 오래 걸리면 onWaking을 한 번 부른다
+async function whileWaking(promise, onWaking) {
+  const timer = setTimeout(onWaking, WAKING_NOTICE_MS);
+  try {
+    return await promise;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 서버가 에러 내용을 못 보낼 때의 문구. 502~504는 서버가 아직 켜지는 중일 때 자주 나온다
+function fallbackErrorMessage(status) {
+  if (status === 502 || status === 503 || status === 504) {
+    return "The server is starting up. Please try again in a moment.";
+  }
+  return "Something went wrong. Please try again.";
+}
+
 // 서버가 { success, data, error }로 감싸 보내는 응답에서 data만 꺼낸다
 async function apiGet(path) {
-  let response;
-  try {
-    response = await fetch(API_BASE_URL + path, {
-      headers: { Accept: "application/json" },
-    });
-  } catch (e) {
-    throw new ApiError("NETWORK", "Could not reach the server. Please try again.");
-  }
-
-  let body = null;
-  try {
-    body = await response.json();
-  } catch (e) {
-    body = null;
-  }
+  const { response, body } = await fetchJsonWithTimeout(API_BASE_URL + path, {
+    headers: { Accept: "application/json" },
+  });
 
   if (!response.ok || !body || body.success === false) {
     const error = body && body.error;
     throw new ApiError(
       error ? error.code : "HTTP_" + response.status,
-      error ? error.message : "Something went wrong. Please try again."
+      error ? error.message : fallbackErrorMessage(response.status)
     );
   }
   return body.data;
@@ -119,30 +159,19 @@ async function recognizePhoto(file) {
   const formData = new FormData();
   formData.append("file", file);
 
-  let response;
-  try {
-    // Content-Type은 직접 쓰지 않는다. 브라우저가 multipart 경계값까지 알아서 붙여 준다
-    response = await fetch(API_BASE_URL + "/api/recognitions", {
-      method: "POST",
-      headers: { Accept: "application/json" },
-      body: formData,
-    });
-  } catch (e) {
-    throw new ApiError("NETWORK", "Could not reach the server. Please try again.");
-  }
-
-  let body = null;
-  try {
-    body = await response.json();
-  } catch (e) {
-    body = null;
-  }
+  // Content-Type은 직접 쓰지 않는다. 브라우저가 multipart 경계값까지 알아서 붙여 준다
+  // 사진 인식 서버도 깨어나는 시간이 있어서 제한시간을 조금 더 길게 둔다
+  const { response, body } = await fetchJsonWithTimeout(
+    API_BASE_URL + "/api/recognitions",
+    { method: "POST", headers: { Accept: "application/json" }, body: formData },
+    PHOTO_TIMEOUT_MS
+  );
 
   if (!response.ok || !body || body.success === false) {
     const error = body && body.error;
     throw new ApiError(
       error ? error.code : "HTTP_" + response.status,
-      error ? error.message : "Something went wrong. Please try again."
+      error ? error.message : fallbackErrorMessage(response.status)
     );
   }
 
@@ -177,25 +206,13 @@ async function apiAuthRequest(method, path, body) {
     options.body = JSON.stringify(body);
   }
 
-  let response;
-  try {
-    response = await fetch(API_BASE_URL + path, options);
-  } catch (e) {
-    throw new ApiError("NETWORK", "Could not reach the server. Please try again.");
-  }
-
-  let result = null;
-  try {
-    result = await response.json();
-  } catch (e) {
-    result = null;
-  }
+  const { response, body: result } = await fetchJsonWithTimeout(API_BASE_URL + path, options);
 
   if (!response.ok || !result || result.success === false) {
     const error = result && result.error;
     throw new ApiError(
       error ? error.code : "HTTP_" + response.status,
-      error ? error.message : "Something went wrong. Please try again."
+      error ? error.message : fallbackErrorMessage(response.status)
     );
   }
   return result.data;

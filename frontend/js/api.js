@@ -209,12 +209,7 @@ async function apiAuthRequest(method, path, body) {
     options.body = JSON.stringify(body);
   }
 
-  let response;
-  try {
-    response = await fetch(API_BASE_URL + path, options);
-  } catch (e) {
-    throw new ApiError("NETWORK", "Could not reach the server. Please try again.");
-  }
+  const response = await fetchWithTimeout(API_BASE_URL + path, options);
 
   let result = null;
   try {
@@ -227,7 +222,7 @@ async function apiAuthRequest(method, path, body) {
     const error = result && result.error;
     throw new ApiError(
       error ? error.code : "HTTP_" + response.status,
-      error ? error.message : "Something went wrong. Please try again."
+      error ? error.message : fallbackErrorMessage(response.status)
     );
   }
   return result.data;

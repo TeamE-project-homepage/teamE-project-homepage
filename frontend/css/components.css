@@ -246,15 +246,44 @@
 .preview { width: 100%; max-width: 35rem; margin-inline: auto; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-card); background: var(--color-white); color: var(--color-gray-500); }
 .preview img { width: 100%; height: 100%; object-fit: contain; }
 
-/* empty / loading / error state */
+/* empty / loading / error state
+   One box for every "nothing to show yet" message. Set data-state on .state (or on the element around it):
+     loading  spinner + "Loading..."
+     waking   spinner + longer wait text (the free server can take up to a minute to start)
+     error    red message + a "Try again" button (.state-retry)
+     empty    plain message (no results, nothing saved yet)
+   #district-status (district page) and #district-rules-empty (result page) take the same data-state values.
+   The JavaScript only changes data-state, the text and the hidden attribute of .state-retry. */
 .state { padding: 1.5rem; border: 1px dashed var(--color-line); border-radius: 18px; color: var(--color-gray-500); }
 .state-center { display: grid; justify-items: center; gap: 0.75rem; text-align: center; }
 #items-empty .state { padding: 0; border: 0; }
-#items-empty .state p + p { margin-top: 0.5rem; }
+#items-empty .state p ~ p { margin-top: 0.5rem; }
 .spinner { width: 2.25rem; height: 2.25rem; border: 4px solid var(--color-line); border-top-color: var(--color-ink); border-radius: 50%; animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 .state[role="alert"] { color: var(--color-red-500); }
+/* loading and waking: a small spinner in front of the text, drawn by CSS so the markup stays the same */
+/* (the item list sets data-state on #items-empty, so its inner .state is matched too) */
+:is(.state, #district-status, #district-rules-empty):is([data-state="loading"], [data-state="waking"]),
+#items-empty:is([data-state="loading"], [data-state="waking"]) > .state { display: flex; align-items: center; gap: 0.75rem; }
+:is(.state, #district-status, #district-rules-empty):is([data-state="loading"], [data-state="waking"])::before,
+#items-empty:is([data-state="loading"], [data-state="waking"]) > .state::before {
+  content: ""; flex: none; width: 1.25rem; height: 1.25rem;
+  border: 3px solid var(--color-line); border-top-color: var(--color-ink); border-radius: 50%; animation: spin 0.9s linear infinite;
+}
+.state[data-state="waking"] { border-style: solid; background: var(--color-white); color: var(--color-ink); }
+#items-empty[data-state="waking"] > .state { padding: 1.5rem; border: 1px solid var(--color-line); background: var(--color-white); color: var(--color-ink); }
+/* error: red text and border; the retry button sits under the message */
+.state[data-state="error"], [data-state="error"] > .state { border-style: solid; border-color: rgba(229, 72, 77, 0.35); background: var(--color-white); color: var(--color-red-500); }
+#items-empty[data-state="error"] .state { padding: 1.5rem; border: 1px solid rgba(229, 72, 77, 0.35); }
+#district-status[data-state="error"] { color: var(--color-red-500); }
+#district-rules-empty[data-state="error"] { border-left-color: var(--color-red-500); color: var(--color-red-500); }
+.state-retry { margin-top: 0.75rem; min-height: 2.75rem; padding: 0 1.125rem; font-size: 0.9375rem; border-radius: var(--radius-button); }
+.state-center .state-retry { margin-top: 0; }
+/* reduced motion: placed after the spinner rules so it wins */
+@media (prefers-reduced-motion: reduce) {
+  .spinner, :is(.state, #district-status, #district-rules-empty):is([data-state="loading"], [data-state="waking"])::before,
+  #items-empty:is([data-state="loading"], [data-state="waking"]) > .state::before { animation: none; }
+}
 
 /* modal sheet (checklist). Opens with the #checklist link via :target;
    the JS owner can switch to a <dialog> or add the .open class. */

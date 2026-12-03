@@ -18,25 +18,35 @@ function createCategoryCard(category) {
 
 async function renderCategories() {
   const grid = document.getElementById("category-grid");
+  const status = document.getElementById("categories-status");
+  const text = document.getElementById("categories-status-text");
+  const retry = document.getElementById("categories-retry");
 
-  const note = document.createElement("p");
-  note.className = "muted";
-  note.setAttribute("role", "status");
-  note.textContent = "Loading categories... The server may take a moment to wake up.";
-  grid.after(note);
+  grid.replaceChildren();
+  setLoadState(status, text, retry, "loading", "Loading categories...");
 
   let categories;
   try {
-    categories = await fetchCategories();
+    categories = await whileWaking(fetchCategories(), () =>
+      setLoadState(status, text, retry, "waking", WAKING_MESSAGE)
+    );
   } catch (e) {
-    note.textContent = e.message;
+    setLoadState(status, text, retry, "error", e.message);
     return;
   }
 
-  note.remove();
+  if (categories.length === 0) {
+    setLoadState(status, text, retry, "empty", "No categories yet.");
+    return;
+  }
+
+  status.hidden = true;
   categories.forEach((category) => {
     grid.appendChild(createCategoryCard(category));
   });
 }
+
+// 실패한 뒤 Try again을 누르면 다시 불러온다
+document.getElementById("categories-retry").addEventListener("click", renderCategories);
 
 renderCategories();

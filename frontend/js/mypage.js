@@ -194,29 +194,68 @@ async function loadRecentSearches() {
   }
 }
 
+// 최근 검색 삭제가 실패하면 목록 아래에 안내와 다시 시도 버튼을 보여준다
+// retryAction은 Try again을 눌렀을 때 다시 할 일(하나 삭제 또는 전체 삭제)이다
+function showRecentError(message, retryAction) {
+  let box = document.getElementById("recent-error");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "recent-error";
+    box.className = "state";
+    box.dataset.state = "error";
+    box.setAttribute("role", "alert");
+    const text = document.createElement("p");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-secondary state-retry";
+    retry.textContent = "Try again";
+    box.append(text, retry);
+    document.getElementById("recent-empty").after(box);
+  }
+  box.querySelector("p").textContent = message;
+  box.querySelector("button").onclick = retryAction;
+  box.hidden = false;
+}
+
+function hideRecentError() {
+  const box = document.getElementById("recent-error");
+  if (box) box.hidden = true;
+}
+
 async function removeRecentSearch(historyId, button) {
   button.disabled = true;
+  hideRecentError();
   try {
     await deleteSearchHistory(historyId);
-    await loadRecentSearches();
   } catch (e) {
     button.disabled = false;
-    button.setAttribute("aria-label", "Could not remove. Try again");
+    showRecentError("Could not remove this search. Please try again.", () =>
+      removeRecentSearch(historyId, button)
+    );
+    return;
   }
+  await loadRecentSearches();
 }
 
 function setUpClearRecent() {
   const button = document.getElementById("clear-recent");
-  button.addEventListener("click", async () => {
+
+  async function clearAll() {
     button.disabled = true;
+    hideRecentError();
     try {
       await clearSearchHistories();
-      await loadRecentSearches();
     } catch (e) {
-      // 실패하면 목록은 그대로 두고 다시 누를 수 있게 한다
+      // 실패하면 목록은 그대로 두고, 안내와 다시 시도 버튼을 보여준다
+      button.disabled = false;
+      showRecentError("Could not clear your recent searches. Please try again.", clearAll);
+      return;
     }
     button.disabled = false;
-  });
+    await loadRecentSearches();
+  }
+
+  button.addEventListener("click", clearAll);
 }
 
 async function initMyPage() {

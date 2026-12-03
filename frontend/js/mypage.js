@@ -11,6 +11,45 @@ function renderProfile(profile, user) {
   document.getElementById("user-email").textContent = email;
 }
 
+// 프로필을 못 불러왔을 때 이메일 아래에 안내와 다시 시도 버튼을 보여준다
+function showProfileError(user) {
+  let note = document.getElementById("profile-error");
+  if (!note) {
+    note = document.createElement("p");
+    note.id = "profile-error";
+    note.className = "muted";
+    note.setAttribute("role", "status");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "text-btn";
+    retry.textContent = "Try again";
+    retry.addEventListener("click", () => loadProfile(user));
+    note.append("Could not load your profile. ", retry);
+    document.getElementById("user-email").after(note);
+  }
+  note.hidden = false;
+}
+
+// 서버 프로필을 불러온다. 인증 오류면 다시 로그인하게 하고, 그 밖의 오류면 안내를 보여준다
+async function loadProfile(user) {
+  const note = document.getElementById("profile-error");
+  if (note) note.hidden = true;
+  try {
+    renderProfile(await fetchMe(), user);
+  } catch (e) {
+    if (e.code === "AUTH_REQUIRED" || e.code === "COMMON_401") {
+      try {
+        await logOut();
+      } catch (ignored) {
+        // 로그아웃이 실패해도 어차피 로그인 화면으로 보낸다
+      }
+      goToLogin();
+      return;
+    }
+    showProfileError(user);
+  }
+}
+
 const BOOKMARK_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg>';
 
@@ -86,7 +125,13 @@ function setUpLogout() {
   const link = document.querySelector('main a[href="login.html"]');
   link.addEventListener("click", async (event) => {
     event.preventDefault();
-    await logOut();
+    try {
+      await logOut();
+    } catch (e) {
+      // 실패하면 홈으로 가지 않고, 로그인 상태가 남아 있다는 걸 알린다
+      link.textContent = "Could not log out. Try again";
+      return;
+    }
     // 로그아웃해도 핵심 기능은 비회원으로 계속 쓸 수 있으니 홈으로 보낸다
     window.location.href = "index.html";
   });
@@ -188,16 +233,7 @@ async function initMyPage() {
 
   // 서버 프로필을 못 받아도 로그인 정보로 이름과 이메일은 보여준다
   renderProfile({}, user);
-  try {
-    const profile = await fetchMe();
-    renderProfile(profile, user);
-  } catch (e) {
-    // 토큰이 없거나 만료됐으면 다시 로그인하게 한다
-    if (e.code === "AUTH_REQUIRED" || e.code === "COMMON_401") {
-      await logOut();
-      goToLogin();
-    }
-  }
+  loadProfile(user);
 }
 
 initMyPage();

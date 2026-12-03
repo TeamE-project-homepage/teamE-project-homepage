@@ -15,14 +15,25 @@ const PHOTO_TIMEOUT_MS = 90000;
 const WAKING_NOTICE_MS = 5000;
 const WAKING_MESSAGE = "The server is waking up. This can take up to a minute...";
 
+// 응답 헤더뿐 아니라 본문(JSON)을 다 받을 때까지 제한시간을 잰다
 // 제한시간이 지나면 요청을 끊고 TIMEOUT 에러를 낸다. 그 밖의 연결 실패는 NETWORK 에러다
-async function fetchWithTimeout(url, options, timeoutMs) {
+// 돌려주는 값은 { response, body }이고, 본문이 JSON이 아니면 body는 null이다
+async function fetchJsonWithTimeout(url, options, timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
   try {
-    return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+    const response = await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+    let body = null;
+    try {
+      body = await response.json();
+    } catch (e) {
+      // 본문을 읽다가 제한시간이 지난 경우는 아래 catch에서 TIMEOUT으로 바꾼다
+      if (controller.signal.aborted) throw e;
+      body = null;
+    }
+    return { response: response, body: body };
   } catch (e) {
-    if (e.name === "AbortError") {
+    if (controller.signal.aborted) {
       throw new ApiError("TIMEOUT", "The server is taking too long to respond. Please try again.");
     }
     throw new ApiError("NETWORK", "Could not reach the server. Please try again.");
@@ -51,16 +62,9 @@ function fallbackErrorMessage(status) {
 
 // 서버가 { success, data, error }로 감싸 보내는 응답에서 data만 꺼낸다
 async function apiGet(path) {
-  const response = await fetchWithTimeout(API_BASE_URL + path, {
+  const { response, body } = await fetchJsonWithTimeout(API_BASE_URL + path, {
     headers: { Accept: "application/json" },
   });
-
-  let body = null;
-  try {
-    body = await response.json();
-  } catch (e) {
-    body = null;
-  }
 
   if (!response.ok || !body || body.success === false) {
     const error = body && body.error;
@@ -157,18 +161,11 @@ async function recognizePhoto(file) {
 
   // Content-Type은 직접 쓰지 않는다. 브라우저가 multipart 경계값까지 알아서 붙여 준다
   // 사진 인식 서버도 깨어나는 시간이 있어서 제한시간을 조금 더 길게 둔다
-  const response = await fetchWithTimeout(
+  const { response, body } = await fetchJsonWithTimeout(
     API_BASE_URL + "/api/recognitions",
     { method: "POST", headers: { Accept: "application/json" }, body: formData },
     PHOTO_TIMEOUT_MS
   );
-
-  let body = null;
-  try {
-    body = await response.json();
-  } catch (e) {
-    body = null;
-  }
 
   if (!response.ok || !body || body.success === false) {
     const error = body && body.error;
@@ -209,14 +206,7 @@ async function apiAuthRequest(method, path, body) {
     options.body = JSON.stringify(body);
   }
 
-  const response = await fetchWithTimeout(API_BASE_URL + path, options);
-
-  let result = null;
-  try {
-    result = await response.json();
-  } catch (e) {
-    result = null;
-  }
+  const { response, body: result } = await fetchJsonWithTimeout(API_BASE_URL + path, options);
 
   if (!response.ok || !result || result.success === false) {
     const error = result && result.error;

@@ -326,15 +326,39 @@ async function setUpSaveGuide(item) {
     return;
   }
 
-  // 이미 저장한 품목인지 확인한다. 실패해도 버튼은 쓸 수 있게 둔다
-  try {
-    const guides = await fetchSavedGuides();
-    setSaveButton(button, guides.some((guide) => guide.id === item.id));
-  } catch (e) {
-    setSaveButton(button, false);
+  // 저장 상태를 아는지 기억한다. 모르면 저장·해제하지 않고 상태 확인부터 다시 한다
+  let stateKnown = false;
+
+  // 이미 저장한 품목인지 확인한다. 확인하는 동안은 버튼을 막는다
+  // 실패하면 "저장 안 됨"으로 가정하지 않고, 버튼을 Try again으로 바꿔 다시 확인하게 한다
+  async function loadSavedState() {
+    button.disabled = true;
+    showSaveMessage(button, "");
+    try {
+      const guides = await fetchSavedGuides();
+      setSaveButton(button, guides.some((guide) => guide.id === item.id));
+      stateKnown = true;
+    } catch (e) {
+      if (e.code === "AUTH_REQUIRED" || e.code === "COMMON_401") {
+        window.location.href = loginUrl;
+        return;
+      }
+      stateKnown = false;
+      delete button.dataset.saved;
+      button.removeAttribute("aria-pressed");
+      button.lastChild.textContent = "Try again";
+      showSaveMessage(button, "Could not check whether this guide is saved.");
+    }
+    button.disabled = false;
   }
 
+  await loadSavedState();
+
   button.addEventListener("click", async () => {
+    if (!stateKnown) {
+      await loadSavedState();
+      return;
+    }
     const wasSaved = button.dataset.saved === "true";
     button.disabled = true;
     showSaveMessage(button, "");

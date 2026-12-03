@@ -17,11 +17,12 @@ function setLines(element, lines) {
 }
 
 // 지역 정보 영역에 안내 문구만 보여준다 (표는 숨긴다)
-function showRulesMessage(message) {
+// state: "empty" = 정보 없음(기본), "waking" = 서버가 깨어나는 중, "error" = 불러오기 실패(Try again 표시)
+function showRulesMessage(message, state) {
   document.getElementById("district-rules").hidden = true;
   const notice = document.getElementById("district-rules-empty");
-  notice.querySelector("p").textContent = message;
-  notice.hidden = false;
+  const retry = document.getElementById("district-rules-retry");
+  setLoadState(notice, notice.querySelector("p"), retry, state || "empty", message);
 }
 
 function showRulesLoading() {
@@ -121,12 +122,15 @@ async function renderDistrictRules(item) {
   }
 
   showRulesLoading();
+  // 실패한 뒤 Try again을 누르면 이 품목의 지역 정보를 다시 불러온다
+  document.getElementById("district-rules-retry").onclick = () => renderDistrictRules(item);
+  const showWaking = () => showRulesMessage(WAKING_MESSAGE, "waking");
 
   let district;
   try {
-    district = await loadDistrictWithId();
+    district = await whileWaking(loadDistrictWithId(), showWaking);
   } catch (e) {
-    showRulesMessage(e.message);
+    showRulesMessage(e.message, "error");
     return;
   }
   if (!district) {
@@ -136,14 +140,14 @@ async function renderDistrictRules(item) {
 
   let rule;
   try {
-    rule = await fetchDistrictRule(district.id, item.disposalTypeId);
+    rule = await whileWaking(fetchDistrictRule(district.id, item.disposalTypeId), showWaking);
   } catch (e) {
     if (e.code === "DISTRICT_404") {
       clearDistrict();
       renderDistrictBar();
       showRulesMessage("Please select your district again.");
     } else {
-      showRulesMessage(e.message);
+      showRulesMessage(e.message, "error");
     }
     return;
   }
@@ -321,7 +325,10 @@ async function renderResultPage() {
 
   let item;
   try {
-    item = await fetchItem(itemId);
+    // 서버가 깨어나는 중이면 기다리는 이유를 알려 준다
+    item = await whileWaking(fetchItem(itemId), () => {
+      type.textContent = WAKING_MESSAGE;
+    });
   } catch (e) {
     if (e.code === "ITEM_404" || e.code === "COMMON_400") {
       showProblem("Item not found", "We could not find that item.");

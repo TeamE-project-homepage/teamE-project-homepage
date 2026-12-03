@@ -76,6 +76,8 @@ function errorMessage(error) {
       return "We could not read this photo. Please try another one.";
     case "RECOGNITION_503":
       return "Photo recognition is not available right now. Please try again in a moment.";
+    case "TIMEOUT":
+      return "Photo recognition took too long. Please press Analyse to try again.";
     case "RECOGNITION_400":
       return "Please choose a photo first.";
     default:
@@ -113,10 +115,17 @@ analyseButton.addEventListener("click", async () => {
   const currentId = ++requestId;
   analyseButton.disabled = true;
   errorBox.hidden = true;
+  const loadingText = loadingBox.querySelector("p");
+  loadingText.textContent = "We are analyzing your photo...";
   loadingBox.hidden = false;
 
   try {
-    const result = await recognizePhoto(file);
+    // 서버가 깨어나는 중이면 오래 걸리는 이유를 알려 준다
+    const result = await whileWaking(recognizePhoto(file), () => {
+      if (currentId === requestId) {
+        loadingText.textContent = "Still analyzing... The server is waking up. This can take up to a minute.";
+      }
+    });
     if (currentId !== requestId) return;
 
     if (result.matched && result.candidates.length > 0) {

@@ -291,6 +291,68 @@ function renderChecklist(item) {
   button.hidden = false;
 }
 
+// Save guide 버튼의 글자와 아이콘을 저장 상태에 맞게 바꾼다
+function setSaveButton(button, saved) {
+  button.dataset.saved = saved ? "true" : "false";
+  button.setAttribute("aria-pressed", saved ? "true" : "false");
+  button.lastChild.textContent = saved ? "Saved" : "Save guide";
+  button.querySelector("svg").setAttribute("fill", saved ? "currentColor" : "none");
+}
+
+// 저장 실패 같은 안내를 버튼 바로 아래에 한 줄로 보여준다. 빈 문자열이면 지운다
+function showSaveMessage(button, message) {
+  let note = document.getElementById("save-guide-message");
+  if (!note) {
+    note = document.createElement("p");
+    note.id = "save-guide-message";
+    note.className = "muted";
+    note.setAttribute("role", "status");
+    button.after(note);
+  }
+  note.textContent = message;
+  note.hidden = !message;
+}
+
+// 로그인한 사람은 저장·해제하고, 비회원은 로그인 후 이 품목으로 돌아오게 한다
+async function setUpSaveGuide(item) {
+  const button = document.getElementById("save-guide");
+  const loginUrl = "login.html?next=" + encodeURIComponent("result.html?item=" + item.id);
+
+  const user = await getCurrentUser();
+  if (!user) {
+    button.addEventListener("click", () => {
+      window.location.href = loginUrl;
+    });
+    return;
+  }
+
+  // 이미 저장한 품목인지 확인한다. 실패해도 버튼은 쓸 수 있게 둔다
+  try {
+    const guides = await fetchSavedGuides();
+    setSaveButton(button, guides.some((guide) => guide.id === item.id));
+  } catch (e) {
+    setSaveButton(button, false);
+  }
+
+  button.addEventListener("click", async () => {
+    const wasSaved = button.dataset.saved === "true";
+    button.disabled = true;
+    showSaveMessage(button, "");
+    try {
+      const saved = wasSaved ? await unsaveGuide(item.id) : await saveGuide(item.id);
+      setSaveButton(button, saved);
+    } catch (e) {
+      if (e.code === "AUTH_REQUIRED" || e.code === "COMMON_401") {
+        window.location.href = loginUrl;
+        return;
+      }
+      // 저장이 안 돼도 결과 화면은 그대로 쓸 수 있다
+      showSaveMessage(button, "Could not update your saved guides. Please try again.");
+    }
+    button.disabled = false;
+  });
+}
+
 async function renderResultPage() {
   const itemName = document.getElementById("result-item");
   const type = document.getElementById("result-type");
@@ -307,6 +369,7 @@ async function renderResultPage() {
     status.hidden = true;
     document.getElementById("district-rules").hidden = true;
     document.getElementById("steps-list").parentElement.hidden = true;
+    document.getElementById("save-guide").hidden = true;
   }
 
   const itemId = getItemId();
@@ -338,6 +401,7 @@ async function renderResultPage() {
   renderSteps(item.steps);
   renderCaution(item.caution);
   renderChecklist(item);
+  setUpSaveGuide(item);
 
   // 지역 정보는 실패해도 품목 이름과 분류는 계속 보여준다
   renderDistrictRules(item);

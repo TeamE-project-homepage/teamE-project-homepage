@@ -157,3 +157,55 @@ async function recognizePhoto(file) {
     })),
   };
 }
+
+// 로그인이 필요한 API를 부른다. Supabase 토큰을 Authorization 헤더에 붙여 보낸다
+// auth.js의 getAccessToken을 쓰므로, 이 함수를 쓰는 페이지는 auth.js도 불러와야 한다
+// method는 "GET", "POST", "PUT", "DELETE" 중 하나이고, body가 있으면 JSON으로 보낸다
+async function apiAuthRequest(method, path, body) {
+  const token = await getAccessToken();
+  if (!token) {
+    throw new ApiError("AUTH_REQUIRED", "Please log in first.");
+  }
+
+  const headers = {
+    Accept: "application/json",
+    Authorization: "Bearer " + token,
+  };
+  const options = { method: method, headers: headers };
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  let response;
+  try {
+    response = await fetch(API_BASE_URL + path, options);
+  } catch (e) {
+    throw new ApiError("NETWORK", "Could not reach the server. Please try again.");
+  }
+
+  let result = null;
+  try {
+    result = await response.json();
+  } catch (e) {
+    result = null;
+  }
+
+  if (!response.ok || !result || result.success === false) {
+    const error = result && result.error;
+    throw new ApiError(
+      error ? error.code : "HTTP_" + response.status,
+      error ? error.message : "Something went wrong. Please try again."
+    );
+  }
+  return result.data;
+}
+
+// 로그인한 사용자의 프로필. name은 비어 있을 수 있다
+async function fetchMe() {
+  const me = await apiAuthRequest("GET", "/api/me");
+  return {
+    email: me.email || "",
+    name: me.name || "",
+  };
+}

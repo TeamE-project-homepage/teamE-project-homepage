@@ -115,7 +115,20 @@ function renderRule(rule) {
   });
 }
 
+// 가전(AP)과 재사용 의류(CL이면서 RECYCLABLE)는 일반 재활용품의 지역 일정을 쓰지 않는다
+// 기준: docs/data/schema.md "일반 지역 규칙의 적용 대상". 품목 상세 응답의 값만으로 판단한다
+function skipsDistrictRules(item) {
+  if (item.categoryCode === "AP") return true;
+  return item.categoryCode === "CL" && item.disposalTypeCode === "RECYCLABLE";
+}
+
 async function renderDistrictRules(item) {
+  // 지역 규칙 API를 부르지 않고, 위쪽에 보여 준 품목 자체 안내(상태 문구·주의사항·단계)를 따르게 한다
+  if (skipsDistrictRules(item)) {
+    showRulesMessage("This item is not collected on the regular district schedule. Please follow the guidance for this item above.");
+    return;
+  }
+
   if (!item.disposalTypeId) {
     showRulesMessage("District information is not available for this item yet.");
     return;

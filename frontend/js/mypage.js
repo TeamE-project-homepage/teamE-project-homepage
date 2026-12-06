@@ -63,6 +63,7 @@ function renderSavedGuides(guides) {
   const list = document.getElementById("saved-list");
   const empty = document.getElementById("saved-empty");
   document.getElementById("saved-count").textContent = guides.length;
+  document.getElementById("saved-count-label").hidden = false;
   list.replaceChildren();
   list.hidden = guides.length === 0;
   empty.hidden = guides.length !== 0;
@@ -98,32 +99,79 @@ function renderSavedGuides(guides) {
   });
 }
 
-function showSavedMessage(message) {
+// 저장 목록을 불러온다. showLoading이 true이면(처음 열 때, 다시 시도할 때) 불러오는 동안 안내를 보여준다
+// 실패하면 빈 목록과 구분되는 오류 안내와 Try again 버튼을 보여주고, 예전 목록과 개수는 숨긴다
+async function loadSavedGuides(showLoading) {
+  const status = document.getElementById("saved-status");
+  const retry = document.getElementById("saved-retry");
+  const list = document.getElementById("saved-list");
   const empty = document.getElementById("saved-empty");
-  empty.querySelector("strong").textContent = message;
-  empty.querySelector("p").textContent = "";
-  empty.hidden = false;
-}
+  const countLabel = document.getElementById("saved-count-label");
 
-async function loadSavedGuides() {
+  if (showLoading) {
+    list.hidden = true;
+    empty.hidden = true;
+    countLabel.hidden = true;
+    setLoadState(status, status, retry, "loading", "Loading your saved guides...");
+  }
+
   try {
-    renderSavedGuides(await fetchSavedGuides());
+    const guides = await whileWaking(fetchSavedGuides(), () => {
+      if (showLoading) setLoadState(status, status, retry, "waking", WAKING_MESSAGE);
+    });
+    status.hidden = true;
+    retry.hidden = true;
+    renderSavedGuides(guides);
   } catch (e) {
-    document.getElementById("saved-list").hidden = true;
-    showSavedMessage("Could not load your saved guides. Please refresh to try again.");
+    list.hidden = true;
+    empty.hidden = true;
+    countLabel.hidden = true;
+    setLoadState(status, status, retry, "error", "Could not load your saved guides. " + e.message);
   }
 }
 
-// 해제한 뒤에는 서버 목록을 다시 받아서 개수와 빈 상태까지 맞춘다
+// 저장 목록 삭제가 실패하면 목록 아래에 안내와 다시 시도 버튼을 보여준다
+function showSavedDeleteError(message, retryAction) {
+  let box = document.getElementById("saved-delete-error");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "saved-delete-error";
+    box.className = "state";
+    box.dataset.state = "error";
+    box.setAttribute("role", "alert");
+    const text = document.createElement("p");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-secondary state-retry";
+    retry.textContent = "Try again";
+    box.append(text, retry);
+    document.getElementById("saved-list").after(box);
+  }
+  box.querySelector("p").textContent = message;
+  box.querySelector("button").onclick = retryAction;
+  box.hidden = false;
+}
+
+function hideSavedDeleteError() {
+  const box = document.getElementById("saved-delete-error");
+  if (box) box.hidden = true;
+}
+
+// 해제에 실패하면 목록과 개수는 그대로 두고 안내를 보여준다
+// 성공하면 서버 목록을 다시 받아서 개수와 빈 상태까지 맞춘다
 async function removeSavedGuide(itemId, button) {
   button.disabled = true;
+  hideSavedDeleteError();
   try {
     await unsaveGuide(itemId);
-    await loadSavedGuides();
   } catch (e) {
     button.disabled = false;
-    button.setAttribute("aria-label", "Could not remove. Try again");
+    showSavedDeleteError("Could not remove this guide. Please try again.", () =>
+      removeSavedGuide(itemId, button)
+    );
+    return;
   }
+  await loadSavedGuides(false);
 }
 
 function setUpLogout() {
@@ -187,15 +235,33 @@ function renderRecentSearches(histories) {
   });
 }
 
-async function loadRecentSearches() {
+// 최근 검색을 불러온다. showLoading과 실패 처리는 loadSavedGuides와 같다
+async function loadRecentSearches(showLoading) {
+  const status = document.getElementById("recent-status");
+  const retry = document.getElementById("recent-retry");
+  const list = document.getElementById("recent-list");
+  const empty = document.getElementById("recent-empty");
+  const clearButton = document.getElementById("clear-recent");
+
+  if (showLoading) {
+    list.hidden = true;
+    empty.hidden = true;
+    clearButton.hidden = true;
+    setLoadState(status, status, retry, "loading", "Loading your recent searches...");
+  }
+
   try {
-    renderRecentSearches(await fetchSearchHistories(10));
+    const histories = await whileWaking(fetchSearchHistories(10), () => {
+      if (showLoading) setLoadState(status, status, retry, "waking", WAKING_MESSAGE);
+    });
+    status.hidden = true;
+    retry.hidden = true;
+    renderRecentSearches(histories);
   } catch (e) {
-    document.getElementById("recent-list").hidden = true;
-    document.getElementById("clear-recent").hidden = true;
-    const empty = document.getElementById("recent-empty");
-    empty.textContent = "Could not load your recent searches. Please refresh to try again.";
-    empty.hidden = false;
+    list.hidden = true;
+    empty.hidden = true;
+    clearButton.hidden = true;
+    setLoadState(status, status, retry, "error", "Could not load your recent searches. " + e.message);
   }
 }
 
@@ -263,6 +329,12 @@ function setUpClearRecent() {
   button.addEventListener("click", clearAll);
 }
 
+// 불러오기에 실패했을 때 Try again을 누르면 그 목록만 다시 불러온다
+function setUpLoadRetry() {
+  document.getElementById("saved-retry").addEventListener("click", () => loadSavedGuides(true));
+  document.getElementById("recent-retry").addEventListener("click", () => loadRecentSearches(true));
+}
+
 async function initMyPage() {
   const user = await getCurrentUser();
   if (!user) {
@@ -271,9 +343,10 @@ async function initMyPage() {
   }
 
   setUpLogout();
-  loadSavedGuides();
+  setUpLoadRetry();
+  loadSavedGuides(true);
   setUpClearRecent();
-  loadRecentSearches();
+  loadRecentSearches(true);
 
   // 서버 프로필을 못 받아도 로그인 정보로 이름과 이메일은 보여준다
   renderProfile({}, user);

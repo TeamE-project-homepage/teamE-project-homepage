@@ -12,25 +12,29 @@ function renderProfile(profile, user) {
 }
 
 // 프로필을 못 불러왔을 때 이메일 아래에 안내와 다시 시도 버튼을 보여준다
-function showProfileError(user) {
+// 안내 문구는 상황에 따라 바뀌어서 부를 때마다 새로 넣는다
+function showProfileError(user, message) {
   let note = document.getElementById("profile-error");
   if (!note) {
     note = document.createElement("p");
     note.id = "profile-error";
     note.className = "muted";
     note.setAttribute("role", "status");
+    const text = document.createElement("span");
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "text-btn";
     retry.textContent = "Try again";
     retry.addEventListener("click", () => loadProfile(user));
-    note.append("Could not load your profile. ", retry);
+    note.append(text, " ", retry);
     document.getElementById("user-email").after(note);
   }
+  note.firstChild.textContent = message;
   note.hidden = false;
 }
 
-// 서버 프로필을 불러온다. 인증 오류면 다시 로그인하게 하고, 그 밖의 오류면 안내를 보여준다
+// 서버 프로필을 불러온다. 인증 오류면 로그아웃한 뒤 다시 로그인하게 하고, 그 밖의 오류면 안내를 보여준다
+// 로그아웃이 실패하면 로그인 화면으로 보내지 않는다. 세션이 남아 있어서 로그인 화면이 다시 마이페이지로 보내면 계속 왔다 갔다 하기 때문이다
 async function loadProfile(user) {
   const note = document.getElementById("profile-error");
   if (note) note.hidden = true;
@@ -40,13 +44,14 @@ async function loadProfile(user) {
     if (e.code === "AUTH_REQUIRED" || e.code === "COMMON_401") {
       try {
         await logOut();
-      } catch (ignored) {
-        // 로그아웃이 실패해도 어차피 로그인 화면으로 보낸다
+      } catch (logOutError) {
+        showProfileError(user, "Your login has expired and we could not log you out. Please try again.");
+        return;
       }
       goToLogin();
       return;
     }
-    showProfileError(user);
+    showProfileError(user, "Could not load your profile.");
   }
 }
 

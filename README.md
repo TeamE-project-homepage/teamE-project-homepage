@@ -4,7 +4,7 @@
 
 BinGo helps users search for waste items, understand how to prepare them for disposal, and find available guidance for their Seoul district. Users can search in English, browse categories, or upload a photo and choose from suggested items.
 
-**Release status:** Preparing the first public release, v1.0.0.
+**Latest release:** [v1.0.0](https://github.com/TeamE-project-homepage/teamE-project-homepage/releases/tag/v1.0.0)
 
 ## Live Demo
 

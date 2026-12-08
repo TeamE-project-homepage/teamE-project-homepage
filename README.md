@@ -185,8 +185,10 @@ See [CHANGELOG.md](CHANGELOG.md) for release changes.
 
 ## License
 
-A project license has not yet been selected.
-License information will be added before the first public release.
+The original source code in this repository is licensed under the
+[MIT License](LICENSE).
 
-Third-party images have separate attribution information in
-[frontend/images/items/CREDITS.md](frontend/images/items/CREDITS.md).
+Third-party images, datasets, libraries, and model weights remain subject
+to their respective licenses and terms.
+
+See [image credits](frontend/images/items/CREDITS.md) for image attribution.

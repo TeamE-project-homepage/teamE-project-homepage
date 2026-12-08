@@ -77,6 +77,8 @@ function renderSavedGuides(guides) {
     link.href = "result.html?item=" + encodeURIComponent(guide.id);
     const thumb = document.createElement("span");
     thumb.className = "saved-thumb";
+    // 품목 사진을 넣는다. 사진 스크립트가 없거나 사진이 없으면 회색 칸으로 남는다
+    if (typeof showItemPhoto === "function") showItemPhoto(thumb, guide.name);
     const text = document.createElement("span");
     text.className = "saved-text";
     const name = document.createElement("strong");

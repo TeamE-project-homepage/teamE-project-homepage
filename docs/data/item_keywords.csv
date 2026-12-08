@@ -1,0 +1,448 @@
+﻿item_key,keyword
+pet_bottle_clear,plastic bottle
+pet_bottle_clear,water bottle
+pet_bottle_clear,pet bottle
+pet_bottle_clear,soda bottle
+pet_bottle_clear,drink bottle
+pet_bottle_colored,green bottle
+pet_bottle_colored,brown bottle
+pet_bottle_colored,colored plastic bottle
+pet_bottle_colored,coloured plastic bottle
+pet_bottle_colored,beer pet bottle
+plastic_food_container,takeout container
+plastic_food_container,takeaway container
+plastic_food_container,food container
+plastic_food_container,delivery container
+plastic_food_container,plastic tub
+shampoo_bottle,shampoo bottle
+shampoo_bottle,pump bottle
+shampoo_bottle,body wash bottle
+shampoo_bottle,detergent bottle
+shampoo_bottle,conditioner bottle
+styrofoam_box,styrofoam
+styrofoam_box,polystyrene box
+styrofoam_box,foam box
+styrofoam_box,eps foam
+styrofoam_box,packing foam
+toothbrush,toothbrush
+toothbrush,tooth brush
+toothbrush,plastic toothbrush
+toothbrush,electric toothbrush head
+yogurt_cup,yogurt cup
+yogurt_cup,yoghurt cup
+yogurt_cup,yogurt container
+yogurt_cup,pudding cup
+yogurt_cup,dessert cup
+bottle_cap,bottle cap
+bottle_cap,bottle lid
+bottle_cap,plastic cap
+bottle_cap,screw cap
+cup_noodle_container,cup noodle
+cup_noodle_container,instant noodle cup
+cup_noodle_container,ramen cup
+cup_noodle_container,noodle cup
+cup_noodle_container,pot noodle
+plastic_straw,straw
+plastic_straw,drinking straw
+plastic_straw,plastic straw
+plastic_straw,boba straw
+plastic_straw,bubble tea straw
+ballpoint_pen,pen
+ballpoint_pen,ballpoint pen
+ballpoint_pen,biro
+ballpoint_pen,mechanical pencil
+ballpoint_pen,marker
+plastic_toy,toy
+plastic_toy,plastic toy
+plastic_toy,kids toy
+plastic_toy,figure
+plastic_toy,action figure
+plastic_bag,plastic bag
+plastic_bag,carrier bag
+plastic_bag,shopping bag
+plastic_bag,grocery bag
+plastic_bag,vinyl bag
+snack_bag,chip bag
+snack_bag,crisp packet
+snack_bag,snack bag
+snack_bag,ramen wrapper
+snack_bag,noodle packet
+snack_bag,candy wrapper
+bubble_wrap,bubble wrap
+bubble_wrap,air cap
+bubble_wrap,air bubble packaging
+bubble_wrap,packing bubbles
+zipper_bag,zipper bag
+zipper_bag,ziploc bag
+zipper_bag,ziplock bag
+zipper_bag,resealable bag
+zipper_bag,freezer bag
+cling_wrap,cling wrap
+cling_wrap,cling film
+cling_wrap,plastic wrap
+cling_wrap,saran wrap
+cling_wrap,food wrap
+rubber_gloves,rubber gloves
+rubber_gloves,kitchen gloves
+rubber_gloves,dishwashing gloves
+rubber_gloves,washing-up gloves
+rubber_gloves,pvc gloves
+disposable_plastic_gloves,plastic gloves
+disposable_plastic_gloves,disposable gloves
+disposable_plastic_gloves,food prep gloves
+disposable_plastic_gloves,poly gloves
+poly_mailer,poly mailer
+poly_mailer,courier bag
+poly_mailer,delivery bag
+poly_mailer,shipping bag
+poly_mailer,parcel bag
+cardboard_box,cardboard
+cardboard_box,carton box
+cardboard_box,delivery box
+cardboard_box,shipping box
+cardboard_box,corrugated box
+pizza_box,pizza box
+pizza_box,pizza carton
+pizza_box,takeout box
+pizza_box,food box
+paper_cup,paper cup
+paper_cup,coffee cup
+paper_cup,disposable cup
+paper_cup,takeaway cup
+paper_cup,to-go cup
+milk_carton,milk carton
+milk_carton,juice carton
+milk_carton,tetra pak
+milk_carton,drink carton
+milk_carton,soy milk carton
+receipt,receipt
+receipt,till receipt
+receipt,thermal paper
+receipt,shopping receipt
+receipt,bill
+newspaper,newspaper
+newspaper,news paper
+newspaper,magazine
+newspaper,flyer
+newspaper,paper pile
+spiral_notebook,spiral notebook
+spiral_notebook,notebook
+spiral_notebook,exercise book
+spiral_notebook,note book
+spiral_notebook,textbook
+tissue_paper,tissue
+tissue_paper,paper towel
+tissue_paper,napkin
+tissue_paper,kitchen roll
+tissue_paper,toilet paper
+tissue_paper,serviette
+coated_paper,coated paper
+coated_paper,glossy flyer
+coated_paper,laminated paper
+coated_paper,photo print
+coated_paper,leaflet
+coated_paper,glossy paper
+paper_bag,paper bag
+paper_bag,shopping bag
+paper_bag,carrier bag
+paper_bag,gift bag
+paper_bag,paper carrier
+glass_bottle,glass bottle
+glass_bottle,wine bottle
+glass_bottle,drink bottle
+glass_bottle,juice bottle
+glass_bottle,liquor bottle
+glass_jar,glass jar
+glass_jar,jam jar
+glass_jar,sauce jar
+glass_jar,pickle jar
+glass_jar,food jar
+broken_glass,broken glass
+broken_glass,glass shards
+broken_glass,shattered glass
+broken_glass,broken cup
+broken_glass,glass pieces
+soju_beer_bottle,soju bottle
+soju_beer_bottle,beer bottle
+soju_beer_bottle,deposit bottle
+soju_beer_bottle,returnable bottle
+soju_beer_bottle,green bottle
+mirror,mirror
+mirror,hand mirror
+mirror,makeup mirror
+mirror,wall mirror
+mirror,looking glass
+ceramic_mug,ceramic mug
+ceramic_mug,porcelain
+ceramic_mug,pottery
+ceramic_mug,ceramic plate
+ceramic_mug,china bowl
+ceramic_mug,coffee mug
+heat_resistant_glass,pyrex
+heat_resistant_glass,heat-resistant glass
+heat_resistant_glass,glass baking dish
+heat_resistant_glass,glass pot lid
+heat_resistant_glass,oven dish
+heat_resistant_glass,borosilicate glass
+aluminum_can,aluminum can
+aluminum_can,aluminium can
+aluminum_can,soda can
+aluminum_can,beer can
+aluminum_can,drink can
+aluminum_can,coke can
+tin_can,tin can
+tin_can,food can
+tin_can,tuna can
+tin_can,canned food
+tin_can,steel can
+tin_can,spam can
+butane_gas_canister,butane gas
+butane_gas_canister,gas canister
+butane_gas_canister,camping gas
+butane_gas_canister,portable stove gas
+butane_gas_canister,butane can
+aerosol_can,aerosol can
+aerosol_can,spray can
+aerosol_can,insect spray
+aerosol_can,hairspray can
+aerosol_can,deodorant spray
+aluminum_foil,aluminum foil
+aluminum_foil,aluminium foil
+aluminum_foil,tin foil
+aluminum_foil,kitchen foil
+aluminum_foil,foil wrap
+metal_bottle_cap,bottle cap
+metal_bottle_cap,crown cap
+metal_bottle_cap,beer cap
+metal_bottle_cap,metal lid
+metal_bottle_cap,jar lid
+frying_pan,frying pan
+frying_pan,fry pan
+frying_pan,skillet
+frying_pan,cooking pot
+frying_pan,saucepan
+frying_pan,wok
+refrigerator,refrigerator
+refrigerator,fridge
+refrigerator,freezer
+refrigerator,mini fridge
+refrigerator,냉장고
+washing_machine,washing machine
+washing_machine,washer
+washing_machine,laundry machine
+washing_machine,drum washer
+washing_machine,세탁기
+air_conditioner,air conditioner
+air_conditioner,ac unit
+air_conditioner,aircon
+air_conditioner,outdoor ac unit
+air_conditioner,에어컨
+television,television
+television,tv
+television,flat screen tv
+television,lcd tv
+television,텔레비전
+microwave,microwave oven
+microwave,microwave
+microwave,countertop microwave
+microwave,전자레인지
+rice_cooker,electric rice cooker
+rice_cooker,rice cooker
+rice_cooker,electric cooker
+rice_cooker,pressure rice cooker
+rice_cooker,전기밥솥
+electric_kettle,electric kettle
+electric_kettle,kettle
+electric_kettle,water boiler
+electric_kettle,전기주전자
+vacuum_cleaner,vacuum cleaner
+vacuum_cleaner,vacuum
+vacuum_cleaner,stick vacuum
+vacuum_cleaner,hoover
+vacuum_cleaner,청소기
+electric_fan,electric fan
+electric_fan,fan
+electric_fan,desk fan
+electric_fan,standing fan
+electric_fan,선풍기
+hair_dryer,hair dryer
+hair_dryer,hairdryer
+hair_dryer,blow dryer
+hair_dryer,hair drier
+hair_dryer,헤어드라이어
+desk,desk
+desk,study desk
+desk,computer desk
+desk,writing desk
+desk,책상
+dining_table,dining table
+dining_table,table
+dining_table,kitchen table
+dining_table,dinner table
+dining_table,식탁
+chair,chair
+chair,office chair
+chair,desk chair
+chair,dining chair
+chair,의자
+sofa,sofa
+sofa,couch
+sofa,settee
+sofa,loveseat
+sofa,소파
+wardrobe,wardrobe
+wardrobe,closet
+wardrobe,wardrobe cabinet
+wardrobe,armoire
+wardrobe,장롱·옷장
+bookshelf,bookshelf
+bookshelf,bookcase
+bookshelf,book shelf
+bookshelf,shelving unit
+bookshelf,책장
+bed_frame,bed frame
+bed_frame,bedstead
+bed_frame,bed base
+bed_frame,wooden bed frame
+bed_frame,침대 프레임
+mattress,mattress
+mattress,bed mattress
+mattress,spring mattress
+mattress,foam mattress
+mattress,매트리스
+reusable_clothes,reusable clothes
+reusable_clothes,used clothes
+reusable_clothes,old clothes
+reusable_clothes,shirt
+reusable_clothes,t shirt
+reusable_clothes,jacket
+reusable_clothes,trousers
+reusable_clothes,재사용 가능한 헌옷
+damaged_clothes,damaged clothes
+damaged_clothes,torn clothes
+damaged_clothes,dirty clothes
+damaged_clothes,stained clothes
+damaged_clothes,worn out clothing
+damaged_clothes,찢어지거나 오염된 헌옷
+shoes,reusable shoes
+shoes,shoes
+shoes,sneakers
+shoes,trainers
+shoes,running shoes
+shoes,재사용 가능한 신발
+handbag,reusable bag
+handbag,handbag
+handbag,backpack
+handbag,shoulder bag
+handbag,tote bag
+handbag,재사용 가능한 일반 가방
+curtains,fabric curtains
+curtains,curtain
+curtains,fabric curtain
+curtains,drapes
+curtains,천 커튼
+pillow,pillow
+pillow,bed pillow
+pillow,cushioned pillow
+pillow,sleeping pillow
+pillow,베개
+leftover_rice,leftover rice
+leftover_rice,cooked rice
+leftover_rice,leftover food
+leftover_rice,rice leftovers
+leftover_rice,남은 밥
+vegetable_scraps,soft vegetable scraps
+vegetable_scraps,vegetable scraps
+vegetable_scraps,cabbage leaves
+vegetable_scraps,vegetable peelings
+vegetable_scraps,부드러운 채소 자투리
+banana_peel,banana peel
+banana_peel,banana skin
+banana_peel,banana waste
+banana_peel,바나나 껍질
+citrus_peel,citrus peel
+citrus_peel,orange peel
+citrus_peel,tangerine peel
+citrus_peel,mandarin peel
+citrus_peel,귤·오렌지 껍질
+watermelon_rind,watermelon rind
+watermelon_rind,watermelon skin
+watermelon_rind,melon rind
+watermelon_rind,watermelon peel
+watermelon_rind,수박 껍질
+animal_bones,meat bones
+animal_bones,chicken bones
+animal_bones,pork bones
+animal_bones,beef bones
+animal_bones,소·돼지·닭 뼈
+fish_bones,fish bones
+fish_bones,fish skeleton
+fish_bones,fishbone
+fish_bones,생선뼈·가시
+shellfish_shells,shellfish and crab shells
+shellfish_shells,clam shells
+shellfish_shells,oyster shells
+shellfish_shells,crab shells
+shellfish_shells,shellfish shells
+shellfish_shells,조개·굴·게 껍데기
+eggshells,eggshells
+eggshells,egg shell
+eggshells,egg shells
+eggshells,eggshell
+eggshells,달걀 껍데기
+coffee_grounds,coffee grounds
+coffee_grounds,used coffee
+coffee_grounds,coffee residue
+coffee_grounds,커피 찌꺼기
+onion_skin,onion skin
+onion_skin,onion peel
+onion_skin,dry onion peel
+onion_skin,양파 껍질
+fruit_pits,hard fruit pits
+fruit_pits,peach pit
+fruit_pits,apricot stone
+fruit_pits,persimmon seed
+fruit_pits,fruit stone
+fruit_pits,복숭아·살구 등 딱딱한 씨
+tea_bag,used tea bag
+tea_bag,teabag
+tea_bag,tea sachet
+tea_bag,사용한 티백
+nut_shells,hard nut shells
+nut_shells,walnut shell
+nut_shells,chestnut shell
+nut_shells,nut shells
+nut_shells,호두·밤 껍데기
+cotton_quilt,padded quilt
+cotton_quilt,duvet
+cotton_quilt,comforter
+cotton_quilt,thick bedding
+cotton_quilt,솜이불
+suitcase,wheeled suitcase
+suitcase,suitcase
+suitcase,rolling luggage
+suitcase,trolley bag
+suitcase,바퀴달린 여행 가방
+bicycle,bicycle
+bicycle,bike
+bicycle,pedal bike
+bicycle,city bike
+bicycle,일반 자전거
+stroller,stroller
+stroller,pushchair
+stroller,baby stroller
+stroller,pram
+stroller,buggy
+stroller,유모차
+carpet,large carpet
+carpet,rug
+carpet,carpet
+carpet,large rug
+carpet,floor carpet
+carpet,대형 카펫
+large_stuffed_toy,large stuffed toy
+large_stuffed_toy,large plush toy
+large_stuffed_toy,stuffed animal
+large_stuffed_toy,large teddy bear
+large_stuffed_toy,plushie
+large_stuffed_toy,대형 봉제인형

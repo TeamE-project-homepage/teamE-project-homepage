@@ -1,0 +1,106 @@
+/* BinGo base: design tokens, reset, typography and page layout.
+   Values come from the Figma design (BinGo file). Class names and ids are shared with the JS owner,
+   so change how things look here, not what they are called.
+   Units: type, spacing and sizes are in rem (1rem = 16px) so they follow the user's font size setting.
+   Borders, corner radius, shadows and breakpoints stay in px. */
+:root {
+  /* colors */
+  --color-ink: #111111;
+  --color-gray-500: #6b6e6a;
+  --color-gray-400: #8b8d89;
+  --color-gray-50: #f3f4f2;
+  --color-lime-600: #6a9951;
+  --color-lime-100: #e8f1dc;
+  --color-lime-glow: rgba(160, 202, 104, 0.52);
+  --color-red-500: #e5484d;
+  --color-white: #ffffff;
+  --color-line: rgba(17, 17, 17, 0.08);
+
+  /* shape */
+  --radius-card: 22px;
+  --radius-field: 20px;
+  --radius-button: 15px;
+  --radius-sheet: 28px;
+
+  /* layout */
+  --page-max: 60rem;   /* max content width */
+  --gutter: 1.25rem;      /* side padding */
+  --gap: 1rem;         /* space between blocks */
+  --nav-height: 5.3125rem;  /* bottom tab bar */
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-gray-50);
+  color: var(--color-ink);
+  font-family: var(--font);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+img, svg { max-width: 100%; display: block; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--color-lime-600); outline-offset: 2px; }
+
+/* headings: big screen title (h1), section title (h2) */
+h1 { font-size: clamp(2.125rem, 9vw, 2.625rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.055em; }
+h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
+h3 { font-size: 1rem; font-weight: 700; }
+
+/* small uppercase label above a title, e.g. "WELCOME TO BINGO" */
+.eyebrow { font-size: 0.75rem; font-weight: 600; line-height: 1.5; letter-spacing: 0.11em; text-transform: uppercase; color: var(--color-gray-500); }
+.muted { color: var(--color-gray-500); }
+
+/* page background glow (add to <body>): lime fade on top of result and list pages, soft glow at the bottom of the rest */
+body.page-top-lime {
+  background-image: linear-gradient(180deg, var(--color-lime-glow) 0, rgba(160, 202, 104, 0) 300px);
+  background-repeat: no-repeat;
+}
+body.page-top-red {
+  background-image: linear-gradient(180deg, rgba(229, 72, 77, 0.28) 0, rgba(229, 72, 77, 0) 300px);
+  background-repeat: no-repeat;
+}
+body.page-auth {
+  background-image: linear-gradient(155deg, rgba(160, 202, 104, 0.6) 0, rgba(160, 202, 104, 0) 60%);
+  background-repeat: no-repeat;
+}
+body.page-bottom-lime {
+  background-image: radial-gradient(ellipse 70% 140px at 50% 100%, var(--color-lime-glow), rgba(160, 202, 104, 0));
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* page frame: content in one centered column */
+.container { max-width: var(--page-max); margin-inline: auto; padding-inline: var(--gutter); }
+main { display: block; padding-block: 2.375rem var(--gap); }
+main > * + * { margin-top: var(--gap); }
+.section { margin-top: 1.75rem; }
+.section > h2 { margin-bottom: 0.875rem; }
+.section > * + * { margin-top: 0.875rem; }
+.stack > * + * { margin-top: var(--gap); }
+.cluster { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+/* responsive grid: 2 columns on phones, 3 from 640px, 4 from 860px (.grid-4) */
+.grid { display: grid; gap: 0.625rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .grid { gap: 0.875rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 860px) { .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* leave room for the fixed tab bar (bottom on phones and tablets) */
+body.has-bottom-nav { padding-bottom: calc(var(--nav-height) + 1.5rem); }
+/* desktop: the menu sits on the left, the content uses the remaining width and card grids have 4 columns */
+@media (min-width: 1024px) {
+  :root { --sidebar-width: 13.5rem; --page-max: 75rem; }
+  body.has-bottom-nav { padding: 0 0 1.5rem var(--sidebar-width); }
+  .grid, .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) { :root { --sidebar-width: 16.5rem; } }
+
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disposal result | BinGo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="has-bottom-nav page-top-lime">
+  <main class="container">
+    <!-- Result states: put page-top-lime (recyclable, conditional) or page-top-red (not recyclable) on <body>,
+         and set data-state on #result-status to recyclable, conditional or not-recyclable. -->
+
+    <a class="back-link" href="items.html" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+    <div class="district-bar"><span>District: (selected district)</span><a href="district.html">Change</a></div>
+
+    <section class="result-banner" aria-label="Disposal type">
+      <p class="result-item" id="result-item">Item name</p>
+      <h1 id="result-type">Disposal type</h1>
+      <p class="result-status" id="result-status" data-state="recyclable"><strong id="result-status-label">Recyclable</strong> <span id="result-status-note">if clean</span></p>
+    </section>
+
+    <button class="btn btn-block btn-secondary" id="save-guide" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="20" height="20"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg>Save guide</button>
+
+    <section class="panel section" aria-labelledby="steps-title">
+      <h2 id="steps-title">Disposal steps</h2>
+      <p class="muted" id="steps-empty">Step-by-step instructions are coming soon.</p>
+      <!-- When the steps are connected: add <li class="step"><div class="step-image" data-icon="rinse"></div><p>...</p></li>
+           items to this list, remove its hidden attribute and hide #steps-empty. -->
+      <ol class="steps" id="steps-list" hidden></ol>
+    </section>
+
+    <section class="section" aria-labelledby="rules-title">
+      <h2 id="rules-title">District information</h2>
+      <div class="panel" id="district-rules">
+        <dl class="info-list"><dt>Day</dt><dd id="rule-day">-</dd><dt>Time</dt><dd id="rule-time">-</dd><dt>Method</dt><dd id="rule-method">-</dd><dt>Source</dt><dd id="rule-source">-</dd></dl>
+      </div>
+      <div class="notice" id="district-rules-empty" hidden><p>No schedule is available for this district yet. Please check with the district office.</p><button class="btn btn-secondary state-retry" id="district-rules-retry" type="button" hidden>Try again</button></div>
+    </section>
+
+    <a class="btn btn-block section" id="check-condition" href="#checklist">Check condition</a>
+
+  </main>
+
+
+  <div class="modal" id="checklist">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="checklist-title">
+      <div class="modal-head"><h2 id="checklist-title">Check condition</h2><a class="modal-close" href="#" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a></div>
+      <p class="muted" id="checklist-hint">Recyclable only if all are checked</p>
+      <div class="check-list" id="checklist-items">
+        <label class="check-item"><input type="checkbox"> Checklist item</label>
+        <label class="check-item"><input type="checkbox"> Checklist item</label>
+        <label class="check-item"><input type="checkbox"> Checklist item</label>
+      </div>
+      <div class="modal-actions"><a class="btn btn-secondary" href="#">Not sure</a><a class="btn" href="#">Confirm</a></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Main"><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></a><a href="items.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search</span></a><a href="photo.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Camera</span></a><a href="mypage.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg><span>My Page</span></a></nav>
+  <script src="js/common.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/result.js"></script>
+</body>
+</html>

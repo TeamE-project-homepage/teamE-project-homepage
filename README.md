@@ -61,12 +61,12 @@ It uses the deployed backend and requires an internet connection.
 
 ### Steps
 
-Clone the repository and use the integration branch:
+Clone the repository and use the main branch:
 
 ```bash
 git clone https://github.com/TeamE-project-homepage/teamE-project-homepage.git
 cd teamE-project-homepage
-git switch develop
+git switch main
 ```
 
 Start a static web server from the repository root:

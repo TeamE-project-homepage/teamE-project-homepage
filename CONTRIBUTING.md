@@ -47,4 +47,4 @@ git switch --no-track -c feature/district-selection origin/develop
 2. 기존 PR 템플릿의 `Summary`, `Changes`, `Testing`, `Review` 항목을 채웁니다.
 3. `Testing`에는 실제로 확인한 내용이나 리뷰어가 변경을 확인할 방법을 적습니다. UI가 바뀌었다면 스크린샷을 첨부합니다.
 4. 관련 Issue가 있으면 본문에 `Related to #12`처럼 번호를 적습니다.
-5. 팀원 2명 이상의 승인을 받은 뒤 병합합니다.
+5. PR 작성자 외 팀원 1명 이상의 승인을 받은 뒤 병합합니다.
